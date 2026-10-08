@@ -1,0 +1,16 @@
+# Ignore user data and caches
+data/
+*.db
+*.sqlite
+*.log
+
+# Ignore OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Ignore downloaded update zip/tar archives
+*.tar.gz
+*.zip
+temp/
