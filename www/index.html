@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Wealth Manager</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- Top App Bar -->
+  <header class="app-header">
+    <h1>Wealth Manager</h1>
+    <span id="version-tag" class="badge">v0.1.0</span>
+  </header>
+
+  <!-- Main Viewport -->
+  <main class="container">
+    <section class="card balance-card">
+      <span class="label">Total Net Worth</span>
+      <h2 id="total-balance">₹0.00</h2>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h3>Watchlist & Holdings</h3>
+        <button id="refresh-btn" class="btn">Refresh Rates</button>
+      </div>
+      <ul id="stock-list" class="stock-list">
+        <!-- Stock items populated via JS -->
+      </ul>
+    </section>
+  </main>
+
+  <script src="js/stocks.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
