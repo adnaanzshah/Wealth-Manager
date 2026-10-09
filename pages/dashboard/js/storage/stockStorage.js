@@ -1,5 +1,6 @@
 /**
- * Stock Portfolio Storage (With Live LTP and Original Baseline Support)
+ * Stock Portfolio Storage
+ * Stores stocks with both Total Gain/Loss and Day (1D) calculations.
  */
 export class StockStorageManager {
   constructor() {
@@ -20,11 +21,11 @@ export class StockStorageManager {
     localStorage.setItem(this.storageKey, JSON.stringify(stocks));
   }
 
-  addStock(name, buyingPrice, quantity) {
+  addStock(name, buyingPrice, quantity, exchangeSymbol = '') {
     const stocks = this.getStocks();
     const cleanName = name.trim().toUpperCase();
 
-    if (!cleanName) return { success: false, error: 'Stock name/ticker is required.' };
+    if (!cleanName) return { success: false, error: 'Stock name is required.' };
     if (stocks.some(s => s.name.toUpperCase() === cleanName)) {
       return { success: false, error: 'This stock holding already exists in your portfolio.' };
     }
@@ -32,17 +33,24 @@ export class StockStorageManager {
     const price = parseFloat(buyingPrice);
     const qty = parseFloat(quantity);
 
-    if (isNaN(price) || price < 0) return { success: false, error: 'Please enter a valid buying price.' };
+    if (isNaN(price) || price <= 0) return { success: false, error: 'Please enter a valid buying price.' };
     if (isNaN(qty) || qty <= 0) return { success: false, error: 'Please enter a valid number of shares.' };
+
+    const symbol = exchangeSymbol.trim().toUpperCase() || (cleanName.includes('.') ? cleanName : `${cleanName}.NS`);
 
     const newStock = {
       id: 'stock_' + Date.now(),
       name: cleanName,
+      exchangeSymbol: symbol,
       buyingPrice: price,
-      originalBuyingPrice: price, // Preserved original baseline
-      ltp: price, // Initialized with buy price until first live probe
+      originalBuyingPrice: price,
+      ltp: null,
+      dayChange: 0,
+      dayChangePercent: 0,
+      viewMode: 'total', // 'total' | 'day'
       quantity: qty,
       isRevealed: false,
+      isLiveSynced: false,
       updatedAt: Date.now()
     };
 
@@ -51,7 +59,7 @@ export class StockStorageManager {
     return { success: true, stock: newStock };
   }
 
-  updateStock(id, newBuyingPrice, newQuantity) {
+  updateStock(id, newBuyingPrice, newQuantity, newSymbol = null) {
     const stocks = this.getStocks();
     const target = stocks.find(s => s.id === id);
     if (!target) return false;
@@ -59,23 +67,37 @@ export class StockStorageManager {
     const price = parseFloat(newBuyingPrice);
     const qty = parseFloat(newQuantity);
 
-    if (!isNaN(price) && price >= 0) target.buyingPrice = price;
+    if (!isNaN(price) && price > 0) target.buyingPrice = price;
     if (!isNaN(qty) && qty > 0) target.quantity = qty;
+    if (newSymbol) target.exchangeSymbol = newSymbol.trim().toUpperCase();
 
     target.updatedAt = Date.now();
     this.saveStocks(stocks);
     return true;
   }
 
-  updateStockLTP(id, livePrice) {
+  updateStockLTP(id, livePrice, dayChange = 0, dayChangePercent = 0, isSynced = true) {
     const stocks = this.getStocks();
     const target = stocks.find(s => s.id === id);
     if (!target) return false;
 
     target.ltp = parseFloat(livePrice);
+    target.dayChange = parseFloat(dayChange);
+    target.dayChangePercent = parseFloat(dayChangePercent);
+    target.isLiveSynced = Boolean(isSynced);
     target.updatedAt = Date.now();
     this.saveStocks(stocks);
     return true;
+  }
+
+  toggleStockViewMode(id) {
+    const stocks = this.getStocks();
+    const target = stocks.find(s => s.id === id);
+    if (!target) return 'total';
+
+    target.viewMode = target.viewMode === 'day' ? 'total' : 'day';
+    this.saveStocks(stocks);
+    return target.viewMode;
   }
 
   toggleStockVisibility(id) {

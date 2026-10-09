@@ -6,11 +6,11 @@ import { UserStorageManager } from './storage/userStorage.js';
 import { BankStorageManager } from './storage/bankStorage.js';
 import { StockStorageManager } from './storage/stockStorage.js';
 import { SettingsManager } from './storage/settingsStorage.js';
+import { SQLiteLedgerService } from './storage/sqliteLedgerService.js';
+import { MarketProbeService } from './services/marketProbeService.js';
 import { AppearanceManager } from './managers/appearanceManager.js';
 import { ThemeManager } from './managers/themeManager.js';
 import { WealthManager } from './managers/wealthManager.js';
-import { HistoricalLedgerService } from './services/historicalLedgerService.js';
-import { MarketProbeService } from './services/marketProbeService.js';
 import { HeaderController } from './controllers/headerController.js';
 import { WealthCardController } from './controllers/wealthController.js';
 import { BankController } from './controllers/bankController.js';
@@ -30,16 +30,16 @@ class App {
     this.bankStorage = new BankStorageManager();
     this.stockStorage = new StockStorageManager();
 
-    // Ledger & History Services
-    this.ledgerService = new HistoricalLedgerService(this.bankStorage, this.stockStorage);
+    // Relational SQLite/IndexedDB Ledger
+    this.sqliteLedger = new SQLiteLedgerService(this.bankStorage, this.stockStorage);
 
-    // Wealth Net Worth Engine
+    // Wealth Calculation Engine
     this.wealthManager = new WealthManager(this.bankStorage, this.stockStorage);
 
-    // Autonomous Market Probe Engine
+    // Live Stock Fetching Engine
     this.marketProbeService = new MarketProbeService(
       this.stockStorage,
-      this.ledgerService,
+      this.sqliteLedger,
       () => {
         if (this.wealthController) this.wealthController.render();
         if (this.stockController) this.stockController.render();
@@ -56,28 +56,34 @@ class App {
     this.analyticsController = null;
   }
 
-  init() {
+  async init() {
     const rootContainer = document.getElementById('app');
     if (!rootContainer) {
       console.error('[App] #app element missing.');
       return;
     }
 
-    // 1. Settings Controller
+    // 1. Settings Controller (Holds Developer Tools & Reset Stats)
     try {
       const user = this.userStorage.getUser();
       this.settingsController = new SettingsSheetController(
         this.featureFlags,
         this.themeManager,
         this.settingsManager,
-        user
+        user,
+        this.sqliteLedger,
+        this.marketProbeService,
+        async () => {
+          if (this.analyticsController) await this.analyticsController.render();
+          if (this.wealthController) this.wealthController.render();
+        }
       );
       this.settingsController.init();
     } catch (err) {
-      console.error('[App] Failed to initialize SettingsSheetController:', err);
+      console.error('[App] SettingsSheetController init error:', err);
     }
 
-    // 2. Appearance & Diagnostics Themes
+    // 2. Theme Managers
     try {
       this.appearanceManager.apply();
       this.themeManager.setAppElement(rootContainer);
@@ -85,7 +91,7 @@ class App {
       const partitions = Array.from(document.querySelectorAll('.layout-section'));
       this.themeManager.assignSlotColors(partitions);
     } catch (err) {
-      console.error('[App] Failed to apply themes:', err);
+      console.error('[App] Appearance error:', err);
     }
 
     // 3. Header Controller
@@ -95,29 +101,29 @@ class App {
         user,
         this.appearanceManager,
         () => {
-          if (this.settingsController) this.settingsController.openSettings();
+          if (this.settingsController) this.settingsController.open();
         }
       );
       this.headerController.init();
     } catch (err) {
-      console.error('[App] Failed to initialize HeaderController:', err);
+      console.error('[App] HeaderController error:', err);
     }
 
-    // 4. Wealth Net Worth Controller
+    // 4. Wealth Controller
     try {
       this.wealthController = new WealthCardController(this.wealthManager);
       this.wealthController.init();
     } catch (err) {
-      console.error('[App] Failed to initialize WealthCardController:', err);
+      console.error('[App] WealthCardController error:', err);
     }
 
-    const onPortfolioDataChanged = () => {
+    const onPortfolioDataChanged = async () => {
       if (this.wealthController) this.wealthController.render();
-      if (this.analyticsController) this.analyticsController.render();
-      this.ledgerService.recordDailySnapshot('end');
+      if (this.analyticsController) await this.analyticsController.render();
+      await this.sqliteLedger.recordDailySnapshot('end');
     };
 
-    // 5. Bank Accounts Carousel Controller
+    // 5. Bank Accounts Carousel
     try {
       this.bankController = new BankController(
         this.bankStorage,
@@ -126,37 +132,39 @@ class App {
       );
       this.bankController.init();
     } catch (err) {
-      console.error('[App] Failed to initialize BankController:', err);
+      console.error('[App] BankController error:', err);
     }
 
-    // 6. Stock Portfolio Carousel Controller
+    // 6. Stock Portfolio Controller
     try {
       this.stockController = new StockController(
         this.stockStorage,
+        this.marketProbeService,
+        this.sqliteLedger,
         onPortfolioDataChanged
       );
       this.stockController.init();
     } catch (err) {
-      console.error('[App] Failed to initialize StockController:', err);
+      console.error('[App] StockController error:', err);
     }
 
-    // 7. Analytics & Financial Health Controller
+    // 7. Financial Analytics Controller
     try {
       this.analyticsController = new AnalyticsController(
-        this.ledgerService,
+        this.sqliteLedger,
         this.bankStorage,
         this.stockStorage
       );
-      this.analyticsController.init();
+      await this.analyticsController.init();
     } catch (err) {
-      console.error('[App] Failed to initialize AnalyticsController:', err);
+      console.error('[App] AnalyticsController error:', err);
     }
 
-    // 8. Start Market Probe Canary Engine
+    // 8. Live Stock Market Probe
     try {
-      this.marketProbeService.init();
+      await this.marketProbeService.init();
     } catch (err) {
-      console.error('[App] Failed to initialize MarketProbeService:', err);
+      console.error('[App] MarketProbeService init error:', err);
     }
   }
 }

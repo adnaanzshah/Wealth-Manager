@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wealth Manager</title>
   
-  <!-- Master Base CSS Hub & Modular Stylesheets -->
+  <!-- Master Design System & Style Modules -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/wealth.css">
@@ -17,7 +17,6 @@
 </head>
 <body class="theme-dark">
 
-  <!-- Root Dynamic App Container (Free Natural Scroll, No Scrollbars) -->
   <div id="app" class="theme-normal">
 
     <!-- 1. Header Module -->
@@ -25,7 +24,6 @@
       <span class="debug-tag">[header-partition] Header Module</span>
       
       <div class="top-bar-container">
-        <!-- Left: Greeting + User Name -->
         <div class="topbar-left-box">
           <div class="greeting-slot">
             <span class="greeting-text" id="greetingText">Good evening</span>
@@ -35,7 +33,6 @@
           </div>
         </div>
 
-        <!-- Right: Action Controls -->
         <div class="topbar-right-box">
           <div class="control-slot-item">
             <button class="ios-circle-btn" id="themeToggleBtn" aria-label="Toggle Light/Dark Theme">
@@ -113,10 +110,7 @@
           </button>
         </div>
 
-        <div id="bankListContainer" class="carousel-viewport">
-          <!-- Rendered dynamically by BankController -->
-        </div>
-
+        <div id="bankListContainer" class="carousel-viewport"></div>
         <div id="bankCarouselDots" class="carousel-dots-row"></div>
       </section>
 
@@ -136,14 +130,11 @@
           </button>
         </div>
 
-        <div id="stockListContainer" class="carousel-viewport">
-          <!-- Rendered dynamically by StockController -->
-        </div>
-
+        <div id="stockListContainer" class="carousel-viewport"></div>
         <div id="stockCarouselDots" class="carousel-dots-row"></div>
       </section>
 
-      <!-- 4. Financial Insights & History Analytics Section -->
+      <!-- 4. Financial Analytics & Historical Charts -->
       <section class="portfolio-section-block analytics-section-block">
         <div class="section-header-row">
           <div class="section-header-left">
@@ -157,13 +148,8 @@
         </div>
 
         <div class="analytics-card">
-          <!-- Bar Comparison Graph -->
           <div id="analyticsBarChart"></div>
-
-          <!-- Allocation Distribution -->
           <div id="analyticsPieChart"></div>
-
-          <!-- Advisory Insights & Suggestions -->
           <div id="analyticsInsights"></div>
         </div>
       </section>
@@ -220,6 +206,7 @@
   </div>
 
   <!-- iOS Modals -->
+  <!-- 1. Add Bank Modal -->
   <div class="ios-modal-backdrop" id="addBankBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -231,7 +218,7 @@
         <div class="ios-inset-group">
           <div class="ios-input-field-cell">
             <label class="ios-input-label" for="newBankNameInput">Bank Name</label>
-            <input type="text" id="newBankNameInput" class="ios-bare-input" placeholder="e.g. HDFC, SBI, Kotak, Axis" autocomplete="off" autocorrect="off">
+            <input type="text" id="newBankNameInput" class="ios-bare-input" placeholder="e.g. HDFC, SBI, Kotak, Axis" autocomplete="off">
           </div>
           <div class="ios-input-field-cell">
             <label class="ios-input-label" for="newBankBalanceInput">Initial Balance (Optional)</label>
@@ -243,6 +230,7 @@
     </div>
   </div>
 
+  <!-- 2. Add Stock Modal -->
   <div class="ios-modal-backdrop" id="addStockBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -253,16 +241,20 @@
       <div class="ios-sheet-body">
         <div class="ios-inset-group">
           <div class="ios-input-field-cell">
-            <label class="ios-input-label" for="newStockNameInput">Stock Name / Ticker</label>
-            <input type="text" id="newStockNameInput" class="ios-bare-input" placeholder="e.g. RELIANCE, TCS, INFY" autocomplete="off" autocorrect="off">
+            <label class="ios-input-label" for="newStockNameInput">Stock Display Name</label>
+            <input type="text" id="newStockNameInput" class="ios-bare-input" placeholder="e.g. SJVN, Reliance, TCS" autocomplete="off">
+          </div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="newStockSymbolInput">Official Symbol (Optional)</label>
+            <input type="text" id="newStockSymbolInput" class="ios-bare-input" placeholder="e.g. SJVN.NS, RELIANCE.NS, TCS.BO" autocomplete="off">
           </div>
           <div class="ios-input-field-cell">
             <label class="ios-input-label" for="newStockBuyingPriceInput">Buying Price per Share (₹)</label>
-            <input type="number" id="newStockBuyingPriceInput" class="ios-bare-input" placeholder="e.g. 2450.50" step="any" min="0">
+            <input type="number" id="newStockBuyingPriceInput" class="ios-bare-input" placeholder="e.g. 132.50" step="any" min="0">
           </div>
           <div class="ios-input-field-cell">
             <label class="ios-input-label" for="newStockQuantityInput">Number of Shares (Quantity)</label>
-            <input type="number" id="newStockQuantityInput" class="ios-bare-input" placeholder="e.g. 15" step="any" min="0">
+            <input type="number" id="newStockQuantityInput" class="ios-bare-input" placeholder="e.g. 100" step="any" min="0">
           </div>
         </div>
         <button class="ios-prominent-action-btn" id="confirmAddStockBtn">Add Stock</button>
@@ -270,6 +262,43 @@
     </div>
   </div>
 
+  <!-- 3. Ticker Verification Popup -->
+  <div class="ios-modal-backdrop" id="tickerConfirmBackdrop">
+    <div class="ios-sheet">
+      <div class="ios-sheet-handle"></div>
+      <div class="ios-sheet-header">
+        <span class="ios-sheet-title">Verify Stock Ticker</span>
+      </div>
+      <div class="ios-sheet-body">
+        <div class="ios-inset-group">
+          <div class="ios-cell">
+            <div id="confirmTickerPrompt" style="font-size: 14.5px; line-height: 1.4;">
+              Did we identify the stock correctly?
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 10px; margin-bottom: 14px;">
+          <button class="ios-prominent-action-btn" id="approveTickerBtn" style="flex: 1; background: #34c759; color: #fff;">
+            ✓ Yes, Correct
+          </button>
+        </div>
+
+        <div class="ios-inset-group">
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label">If incorrect, enter correct symbol</label>
+            <input type="text" id="manualTickerCorrectInput" class="ios-bare-input" placeholder="e.g. SJVN.NS, TCS.BO">
+          </div>
+        </div>
+
+        <button class="ios-prominent-action-btn" id="rejectTickerBtn" style="background: rgba(255, 255, 255, 0.15); color: inherit;">
+          Apply & Remember Symbol
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Primary Settings Sheet -->
   <div class="ios-modal-backdrop" id="settingsBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -278,6 +307,7 @@
         <button class="ios-sheet-done" id="closeIosSheetBtn">Done</button>
       </div>
       <div class="ios-sheet-body">
+        <!-- Account Profile -->
         <div class="ios-inset-group">
           <div class="ios-cell">
             <div>
@@ -287,6 +317,7 @@
           </div>
         </div>
 
+        <!-- Preferences -->
         <div class="ios-inset-group">
           <div class="ios-cell">
             <div>
@@ -300,16 +331,40 @@
           </div>
         </div>
 
+        <!-- Unified Single Container Setting: Developer Tools & Diagnostics -->
         <div class="ios-inset-group">
-          <button class="ios-cell ios-nav-row-btn" id="openDiagnosticsBtn" type="button">
+          <button class="ios-cell ios-nav-row-btn" id="openDevToolsBtn" type="button">
             <div>
-              <div class="ios-cell-label">System & File Diagnostics</div>
-              <div class="ios-cell-sub">Inspect segregated component & storage health</div>
+              <div class="ios-cell-label">Developer Tools & Diagnostics</div>
+              <div class="ios-cell-sub">File integrity checker & live stock quote verifier</div>
             </div>
             <span class="ios-disclosure-indicator">›</span>
           </button>
         </div>
 
+        <!-- Historical Stats Data Reset Setting -->
+        <div class="ios-inset-group">
+          <button class="ios-cell ios-nav-row-btn" id="openResetStatsBtn" type="button">
+            <div>
+              <div class="ios-cell-label" style="color:#ff3b30;">Reset Historical Timeline Data</div>
+              <div class="ios-cell-sub">Purge corrupted snapshot stats for specific time horizons</div>
+            </div>
+            <span class="ios-disclosure-indicator">›</span>
+          </button>
+        </div>
+
+        <!-- Ticker Database Explorer -->
+        <div class="ios-inset-group">
+          <button class="ios-cell ios-nav-row-btn" id="openTickerDbBtn" type="button">
+            <div>
+              <div class="ios-cell-label">Stock Ticker Database</div>
+              <div class="ios-cell-sub">Inspect and manage persistent stock symbols</div>
+            </div>
+            <span class="ios-disclosure-indicator">›</span>
+          </button>
+        </div>
+
+        <!-- Diagnostics Color Overlay -->
         <div class="ios-inset-group" id="devSettingsGroup">
           <div class="ios-cell">
             <div>
@@ -326,169 +381,105 @@
     </div>
   </div>
 
-  <!-- Dedicated Diagnostics Sub-Sheet -->
-  <div class="ios-modal-backdrop" id="diagnosticsBackdrop">
+  <!-- 5. Unified Developer Tools & Diagnostics Sheet -->
+  <div class="ios-modal-backdrop" id="developerToolsBackdrop">
     <div class="ios-sheet diagnostics-sheet">
       <div class="ios-sheet-handle"></div>
       <div class="ios-sheet-header">
-        <button class="ios-sheet-back-btn" id="backToSettingsBtn" type="button">‹ Settings</button>
-        <span class="ios-sheet-title">Diagnostics</span>
-        <button class="diagnostic-refresh-btn" id="refreshDiagnosticsBtn" type="button">Refresh</button>
+        <button class="ios-sheet-back-btn" id="closeDevToolsBtn" type="button">‹ Settings</button>
+        <span class="ios-sheet-title">Developer Tools</span>
+        <button class="diagnostic-refresh-btn" id="refreshFileDiagnosticsBtn" type="button">Rescan</button>
       </div>
-      <div class="ios-sheet-body" id="diagnosticsContainer"></div>
+      <div class="ios-sheet-body">
+        
+        <!-- Live Stock Checker Tool -->
+        <div class="ios-inset-group">
+          <div class="diag-group-header">Live Stock Checker</div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label">Verify Stock Price & Exchange Ticker</label>
+            <div style="display:flex; gap:8px;">
+              <input type="text" id="testStockTickerInput" class="ios-bare-input" placeholder="e.g. SJVN, SJVN.NS, INFY" style="flex:1;">
+              <button class="ios-prominent-action-btn" id="executeStockCheckBtn" style="width:auto; padding:0 16px; border-radius:10px;">
+                Check
+              </button>
+            </div>
+          </div>
+          <div class="ios-cell" id="testStockOutputBox" style="font-size:13px; line-height:1.4;">
+            Enter a ticker and tap Check to inspect the direct live quote.
+          </div>
+        </div>
+
+        <!-- System & File Integrity Checker -->
+        <div class="diag-group-header" style="margin-top:12px;">System File Checker</div>
+        <div id="devFileDiagnosticsList"></div>
+
+      </div>
     </div>
   </div>
 
-  <!-- Settings & Diagnostics Setup -->
-  <script>
-    (function() {
-      var diagnosticRegistry = {
-        "Core & Entrypoint": [
-          { name: "app.js", path: "./js/app.js" },
-          { name: "config.js", path: "./js/config.js" },
-          { name: "helpers.js", path: "./js/helpers.js" }
-        ],
-        "Storage Models": [
-          { name: "userStorage.js", path: "./js/storage/userStorage.js" },
-          { name: "bankStorage.js", path: "./js/storage/bankStorage.js" },
-          { name: "stockStorage.js", path: "./js/storage/stockStorage.js" },
-          { name: "settingsStorage.js", path: "./js/storage/settingsStorage.js" }
-        ],
-        "Services & Engines": [
-          { name: "marketProbeService.js", path: "./js/services/marketProbeService.js" },
-          { name: "historicalLedgerService.js", path: "./js/services/historicalLedgerService.js" }
-        ],
-        "State & Logic Managers": [
-          { name: "appearanceManager.js", path: "./js/managers/appearanceManager.js" },
-          { name: "themeManager.js", path: "./js/managers/themeManager.js" },
-          { name: "wealthManager.js", path: "./js/managers/wealthManager.js" }
-        ],
-        "UI View Controllers": [
-          { name: "headerController.js", path: "./js/controllers/headerController.js" },
-          { name: "wealthController.js", path: "./js/controllers/wealthController.js" },
-          { name: "bankController.js", path: "./js/controllers/bankController.js" },
-          { name: "stockController.js", path: "./js/controllers/stockController.js" },
-          { name: "analyticsController.js", path: "./js/controllers/analyticsController.js" },
-          { name: "settingsController.js", path: "./js/controllers/settingsController.js" }
-        ],
-        "Stylesheets": [
-          { name: "base.css", path: "./css/base.css", isCss: true },
-          { name: "header.css", path: "./css/header.css", isCss: true },
-          { name: "wealth.css", path: "./css/wealth.css", isCss: true },
-          { name: "carousel.css", path: "./css/carousel.css", isCss: true },
-          { name: "analytics.css", path: "./css/analytics.css", isCss: true },
-          { name: "upcoming.css", path: "./css/upcoming.css", isCss: true },
-          { name: "footer.css", path: "./css/footer.css", isCss: true },
-          { name: "modals.css", path: "./css/modals.css", isCss: true }
-        ]
-      };
+  <!-- 6. Reset Historical Data Modal Sheet -->
+  <div class="ios-modal-backdrop" id="resetStatsBackdrop">
+    <div class="ios-sheet">
+      <div class="ios-sheet-handle"></div>
+      <div class="ios-sheet-header">
+        <button class="ios-sheet-back-btn" id="closeResetStatsBtn" type="button">Cancel</button>
+        <span class="ios-sheet-title">Reset Timeline Data</span>
+        <div style="width:40px;"></div>
+      </div>
+      <div class="ios-sheet-body">
+        <div class="ios-inset-group">
+          <div class="ios-cell">
+            <div style="font-size:13px; line-height:1.4; color:var(--canvas-subtext);">
+              Select a time period to purge snapshots. Current balances and active stocks will remain safe.
+            </div>
+          </div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label">Select Horizon to Clear</label>
+            <select id="resetPeriodSelector" class="ios-bare-input" style="appearance:auto;">
+              <option value="current_month">Current Month Snapshots</option>
+              <option value="previous_month">Previous Month Snapshots</option>
+              <option value="current_year">Entire Current Year</option>
+              <option value="all">Purge All Historical Records</option>
+            </select>
+          </div>
+        </div>
 
-      function testModule(item) {
-        if (item.isCss) {
-          return fetch(item.path)
-            .then(function(res) { return { name: item.name, ok: res.ok, status: res.ok ? "OK" : "404" }; })
-            .catch(function(err) { return { name: item.name, ok: false, status: err.message || "Failed" }; });
-        }
-        return import(item.path + "?t=" + Date.now())
-          .then(function() { return { name: item.name, ok: true, status: "OK" }; })
-          .catch(function(err) { return { name: item.name, ok: false, status: err.message || "Error" }; });
-      }
+        <button class="ios-prominent-action-btn" id="confirmPeriodResetBtn" style="background:#ff3b30; color:#fff;">
+          Permanently Purge Selected Horizon
+        </button>
+      </div>
+    </div>
+  </div>
 
-      function renderDiagnostics() {
-        var container = document.getElementById("diagnosticsContainer");
-        if (!container) return;
-        container.innerHTML = '<div style="padding: 16px; font-size: 13px; opacity: 0.6; text-align: center;">Scanning segregated modules...</div>';
+  <!-- 7. Ticker Database Management Sub-Sheet -->
+  <div class="ios-modal-backdrop" id="tickerDbBackdrop">
+    <div class="ios-sheet">
+      <div class="ios-sheet-handle"></div>
+      <div class="ios-sheet-header">
+        <button class="ios-sheet-back-btn" id="closeTickerDbBtn" type="button">‹ Settings</button>
+        <span class="ios-sheet-title">Ticker Database</span>
+        <div style="width: 40px;"></div>
+      </div>
+      <div class="ios-sheet-body">
+        <div class="ios-inset-group">
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label">Add Custom Stock Mapping</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="customAliasInput" class="ios-bare-input" placeholder="Name (e.g. SJVN)" style="flex: 1;">
+              <input type="text" id="customSymbolInput" class="ios-bare-input" placeholder="Symbol (e.g. SJVN.NS)" style="flex: 1;">
+            </div>
+          </div>
+          <button class="ios-prominent-action-btn" id="addCustomMappingBtn" style="border-radius: 0; margin-top: 2px;">
+            Save to Database
+          </button>
+        </div>
 
-        var categories = Object.keys(diagnosticRegistry);
-        var allPromises = [];
+        <div class="ios-inset-group" id="tickerDbList"></div>
+      </div>
+    </div>
+  </div>
 
-        categories.forEach(function(cat) {
-          diagnosticRegistry[cat].forEach(function(item) {
-            allPromises.push(testModule(item).then(function(res) { return { category: cat, result: res }; }));
-          });
-        });
-
-        Promise.all(allPromises).then(function(completed) {
-          container.innerHTML = '';
-          categories.forEach(function(cat) {
-            var items = completed.filter(function(c) { return c.category === cat; });
-            var section = document.createElement("div");
-            section.className = "ios-inset-group diag-category-group";
-            var header = document.createElement("div");
-            header.className = "diag-group-header";
-            header.innerText = cat;
-            section.appendChild(header);
-
-            items.forEach(function(entry) {
-              var row = document.createElement("div");
-              row.className = "ios-cell diag-item-row";
-              var isOk = entry.result.ok;
-              row.innerHTML = 
-                '<div class="diag-item-left">' +
-                  '<span class="diag-status-icon">' + (isOk ? '🟢' : '🔴') + '</span>' +
-                  '<span class="diag-file-name">' + entry.result.name + '</span>' +
-                '</div>' +
-                '<span class="diag-status-pill ' + (isOk ? 'diag-status-ok' : 'diag-status-error') + '">' +
-                  entry.result.status +
-                '</span>';
-              section.appendChild(row);
-            });
-            container.appendChild(section);
-          });
-        });
-      }
-
-      function setupModals() {
-        var trigger = document.getElementById('iosSettingsTrigger');
-        var settingsBackdrop = document.getElementById('settingsBackdrop');
-        var closeSettingsBtn = document.getElementById('closeIosSheetBtn');
-        var openDiagBtn = document.getElementById('openDiagnosticsBtn');
-        var diagBackdrop = document.getElementById('diagnosticsBackdrop');
-        var backBtn = document.getElementById('backToSettingsBtn');
-        var refreshBtn = document.getElementById('refreshDiagnosticsBtn');
-
-        if (trigger && settingsBackdrop) {
-          trigger.addEventListener('click', function(e) {
-            e.preventDefault();
-            settingsBackdrop.classList.add('open');
-          });
-        }
-        if (closeSettingsBtn && settingsBackdrop) {
-          closeSettingsBtn.addEventListener('click', function() { settingsBackdrop.classList.remove('open'); });
-        }
-        if (settingsBackdrop) {
-          settingsBackdrop.addEventListener('click', function(e) { if (e.target === settingsBackdrop) settingsBackdrop.classList.remove('open'); });
-        }
-        if (openDiagBtn && diagBackdrop && settingsBackdrop) {
-          openDiagBtn.addEventListener('click', function() {
-            settingsBackdrop.classList.remove('open');
-            diagBackdrop.classList.add('open');
-            renderDiagnostics();
-          });
-        }
-        if (backBtn && diagBackdrop && settingsBackdrop) {
-          backBtn.addEventListener('click', function() {
-            diagBackdrop.classList.remove('open');
-            settingsBackdrop.classList.add('open');
-          });
-        }
-        if (diagBackdrop) {
-          diagBackdrop.addEventListener('click', function(e) { if (e.target === diagBackdrop) diagBackdrop.classList.remove('open'); });
-        }
-        if (refreshBtn) {
-          refreshBtn.addEventListener('click', function() { renderDiagnostics(); });
-        }
-      }
-
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupModals);
-      } else {
-        setupModals();
-      }
-    })();
-  </script>
-
-  <!-- ES6 Modules Entrypoint -->
+  <!-- Module Entrypoint -->
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

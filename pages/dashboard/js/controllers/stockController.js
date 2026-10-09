@@ -1,8 +1,10 @@
 import { StockBrandHelper } from '../helpers.js';
 
 export class StockController {
-  constructor(stockStorage, onDataChanged) {
+  constructor(stockStorage, marketProbeService, sqliteLedger, onDataChanged) {
     this.stockStorage = stockStorage;
+    this.marketProbeService = marketProbeService;
+    this.sqliteLedger = sqliteLedger;
     this.onDataChanged = onDataChanged;
     this.activeEditId = null;
 
@@ -10,6 +12,9 @@ export class StockController {
     this.dotsContainer = document.getElementById('stockCarouselDots');
     this.badgeEl = document.getElementById('stockCountBadge');
     this.modalBackdrop = document.getElementById('addStockBackdrop');
+    this.confirmModalBackdrop = document.getElementById('tickerConfirmBackdrop');
+
+    this.pendingStockPayload = null;
   }
 
   getEyeIconSvg(isRevealed) {
@@ -51,15 +56,49 @@ export class StockController {
       this.container.addEventListener('scroll', () => this.updateActiveDot());
     }
 
+    this.bindTickerConfirmationEvents();
     this.render();
+  }
+
+  bindTickerConfirmationEvents() {
+    const approveBtn = document.getElementById('approveTickerBtn');
+    const rejectBtn = document.getElementById('rejectTickerBtn');
+
+    if (approveBtn) {
+      approveBtn.addEventListener('click', async () => {
+        if (!this.pendingStockPayload) return;
+        const { name, symbol, price, qty } = this.pendingStockPayload;
+        if (this.sqliteLedger) await this.sqliteLedger.saveTickerMapping(name, symbol);
+        await this.finalizeStockAddition(name, symbol, price, qty);
+      });
+    }
+
+    if (rejectBtn) {
+      rejectBtn.addEventListener('click', async () => {
+        if (!this.pendingStockPayload) return;
+        const manualInput = document.getElementById('manualTickerCorrectInput');
+        const corrected = manualInput && manualInput.value.trim() ? manualInput.value.trim().toUpperCase() : '';
+
+        if (corrected) {
+          const finalSymbol = corrected.includes('.') ? corrected : `${corrected}.NS`;
+          const { name, price, qty } = this.pendingStockPayload;
+          if (this.sqliteLedger) await this.sqliteLedger.saveTickerMapping(name, finalSymbol);
+          await this.finalizeStockAddition(name, finalSymbol, price, qty);
+        } else {
+          this.closeConfirmModal();
+        }
+      });
+    }
   }
 
   openAddModal() {
     const nameInput = document.getElementById('newStockNameInput');
+    const symbolInput = document.getElementById('newStockSymbolInput');
     const priceInput = document.getElementById('newStockBuyingPriceInput');
     const qtyInput = document.getElementById('newStockQuantityInput');
 
     if (nameInput) nameInput.value = '';
+    if (symbolInput) symbolInput.value = '';
     if (priceInput) priceInput.value = '';
     if (qtyInput) qtyInput.value = '';
 
@@ -71,28 +110,93 @@ export class StockController {
     if (this.modalBackdrop) this.modalBackdrop.classList.remove('open');
   }
 
-  handleAddSubmit() {
+  closeConfirmModal() {
+    if (this.confirmModalBackdrop) this.confirmModalBackdrop.classList.remove('open');
+    this.pendingStockPayload = null;
+  }
+
+  async handleAddSubmit() {
     const nameInput = document.getElementById('newStockNameInput');
+    const symbolInput = document.getElementById('newStockSymbolInput');
     const priceInput = document.getElementById('newStockBuyingPriceInput');
     const qtyInput = document.getElementById('newStockQuantityInput');
 
     const name = nameInput ? nameInput.value.trim() : '';
-    const price = priceInput ? priceInput.value.trim() : '';
-    const qty = qtyInput ? qtyInput.value.trim() : '';
+    const explicitSymbol = symbolInput ? symbolInput.value.trim() : '';
+    const price = priceInput ? parseFloat(priceInput.value.trim()) : 0;
+    const qty = qtyInput ? parseFloat(qtyInput.value.trim()) : 0;
 
-    const res = this.stockStorage.addStock(name, price, qty);
+    if (!name) {
+      alert('Please enter a stock name or ticker.');
+      return;
+    }
+    if (isNaN(price) || price <= 0) {
+      alert('Please enter a valid buying price.');
+      return;
+    }
+    if (isNaN(qty) || qty <= 0) {
+      alert('Please enter a valid number of shares.');
+      return;
+    }
+
+    const resolution = await this.marketProbeService.resolveTicker(name, explicitSymbol);
+
+    if (explicitSymbol || name.includes('.')) {
+      await this.finalizeStockAddition(name, resolution.exchangeSymbol, price, qty);
+      this.closeAddModal();
+      return;
+    }
+
+    this.pendingStockPayload = { name, symbol: resolution.exchangeSymbol, price, qty };
+    this.closeAddModal();
+    this.openConfirmModal(name, resolution.exchangeSymbol);
+  }
+
+  openConfirmModal(name, resolvedSymbol) {
+    const promptEl = document.getElementById('confirmTickerPrompt');
+    const manualInput = document.getElementById('manualTickerCorrectInput');
+
+    if (promptEl) {
+      promptEl.innerHTML = `Did we identify <strong>${name}</strong> correctly as <strong>${resolvedSymbol}</strong>?`;
+    }
+    if (manualInput) manualInput.value = resolvedSymbol;
+
+    if (this.confirmModalBackdrop) this.confirmModalBackdrop.classList.add('open');
+  }
+
+  async finalizeStockAddition(name, symbol, price, qty) {
+    const res = this.stockStorage.addStock(name, price, qty, symbol);
     if (!res.success) {
       alert(res.error);
       return;
     }
 
-    this.closeAddModal();
+    this.closeConfirmModal();
     this.render();
+
+    // Fetch live quote immediately for the newly registered stock
+    const quote = await this.marketProbeService.fetchLiveQuote(symbol);
+    if (quote && quote.valid) {
+      this.stockStorage.updateStockLTP(
+        res.stock.id, 
+        quote.price, 
+        quote.dayChange, 
+        quote.dayChangePercent, 
+        true
+      );
+      this.render();
+    }
+
     if (typeof this.onDataChanged === 'function') this.onDataChanged();
   }
 
   toggleStockEye(id) {
     this.stockStorage.toggleStockVisibility(id);
+    this.render();
+  }
+
+  toggleStockViewMode(id) {
+    this.stockStorage.toggleStockViewMode(id);
     this.render();
   }
 
@@ -109,27 +213,32 @@ export class StockController {
   saveEdit(id) {
     const priceInput = document.getElementById(`inlineStockPrice_${id}`);
     const qtyInput = document.getElementById(`inlineStockQty_${id}`);
+    const symInput = document.getElementById(`inlineStockSym_${id}`);
 
     if (!priceInput || !qtyInput) return;
 
-    const pVal = priceInput.value.trim();
-    const qVal = qtyInput.value.trim();
+    const price = parseFloat(priceInput.value.trim());
+    const qty = parseFloat(qtyInput.value.trim());
+    const symbol = symInput ? symInput.value.trim().toUpperCase() : null;
 
-    const price = parseFloat(pVal);
-    const qty = parseFloat(qVal);
-
-    if (isNaN(price) || price < 0) {
-      alert('Please enter a valid buying price.');
-      return;
-    }
-    if (isNaN(qty) || qty <= 0) {
-      alert('Please enter a valid number of shares.');
+    if (isNaN(price) || price <= 0 || isNaN(qty) || qty <= 0) {
+      alert('Please enter valid numerical values.');
       return;
     }
 
-    this.stockStorage.updateStock(id, price, qty);
+    this.stockStorage.updateStock(id, price, qty, symbol);
     this.activeEditId = null;
     this.render();
+
+    if (symbol) {
+      this.marketProbeService.fetchLiveQuote(symbol).then(quote => {
+        if (quote && quote.valid) {
+          this.stockStorage.updateStockLTP(id, quote.price, quote.dayChange, quote.dayChangePercent, true);
+          this.render();
+        }
+      });
+    }
+
     if (typeof this.onDataChanged === 'function') this.onDataChanged();
   }
 
@@ -176,7 +285,7 @@ export class StockController {
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
         <span class="empty-headline">No Stocks Added</span>
-        <span class="empty-subtext">Add company shares with buying price and quantity to track live LTP performance.</span>
+        <span class="empty-subtext">Add stocks (e.g. SJVN or SJVN.NS) to calculate live portfolio valuation.</span>
       `;
       this.container.appendChild(placeholder);
       return;
@@ -189,16 +298,26 @@ export class StockController {
       const badgeHtml = StockBrandHelper.getStockBadge(stock.name);
       const isStockRevealed = Boolean(stock.isRevealed);
       
-      const currentLTP = stock.ltp || stock.buyingPrice;
-      const totalHoldingVal = currentLTP * (stock.quantity || 0);
-      const pnl = (currentLTP - stock.buyingPrice) * stock.quantity;
-      const pnlPercent = stock.buyingPrice > 0 ? ((currentLTP - stock.buyingPrice) / stock.buyingPrice * 100).toFixed(1) : 0;
+      const hasLiveLTP = stock.ltp !== null && typeof stock.ltp === 'number';
+      const effectivePrice = hasLiveLTP ? stock.ltp : stock.buyingPrice;
+      const totalInvested = stock.buyingPrice * stock.quantity;
+      const currentHoldingVal = effectivePrice * stock.quantity;
+
+      // Total P&L
+      const totalPnl = currentHoldingVal - totalInvested;
+      const totalPnlPercent = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0;
+
+      // 1D P&L
+      const dayPnl = (stock.dayChange || 0) * stock.quantity;
+      const dayPnlPercent = stock.dayChangePercent || 0;
+
+      const viewMode = stock.viewMode || 'total'; // 'total' vs 'day'
 
       let valueDisplay = '';
       if (!isStockRevealed) {
         valueDisplay = '<span class="card-primary-val masked">••••••••</span>';
       } else {
-        valueDisplay = `<span class="card-primary-val">₹${totalHoldingVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>`;
+        valueDisplay = `<span class="card-primary-val">₹${currentHoldingVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>`;
       }
 
       const isEditing = this.activeEditId === stock.id;
@@ -207,12 +326,15 @@ export class StockController {
       if (isEditing) {
         bodySectionHtml = `
           <div class="card-inline-edit-box">
-            <span class="meta-label-dim">Edit Buy Price & Shares</span>
+            <span class="meta-label-dim">Edit Buy Price, Shares & Symbol</span>
+            <div class="card-inline-inputs-row" style="margin-bottom: 6px;">
+              <input type="text" id="inlineStockSym_${stock.id}" class="card-inline-input" placeholder="Symbol (e.g. SJVN.NS)" value="${stock.exchangeSymbol || ''}">
+            </div>
             <div class="card-inline-inputs-row">
               <input type="number" id="inlineStockPrice_${stock.id}" class="card-inline-input" placeholder="Buy Price (₹)" step="any" min="0" value="${stock.buyingPrice}">
               <input type="number" id="inlineStockQty_${stock.id}" class="card-inline-input" placeholder="Shares" step="any" min="1" value="${stock.quantity}">
             </div>
-            <div class="card-inline-actions">
+            <div class="card-inline-actions" style="margin-top: 8px;">
               <button class="card-icon-action-btn btn-confirm-tick" id="btnStockSave_${stock.id}" aria-label="Confirm">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <polyline points="20 6 9 17 4 12"></polyline>
@@ -228,16 +350,54 @@ export class StockController {
           </div>
         `;
       } else {
+        const syncBadge = hasLiveLTP 
+          ? `<span class="stock-sync-indicator synced">LTP: ₹${effectivePrice.toFixed(2)}</span>`
+          : `<span class="stock-sync-indicator pending">Syncing...</span>`;
+
+        // Switch active P&L presentation based on viewMode
+        let conditionText = '';
+        let isPositive = false;
+
+        if (viewMode === 'day') {
+          isPositive = dayPnl >= 0;
+          conditionText = `1D: ${isPositive ? '+' : ''}₹${Math.abs(dayPnl).toFixed(2)} (${isPositive ? '+' : ''}${dayPnlPercent.toFixed(2)}%)`;
+        } else {
+          isPositive = totalPnl >= 0;
+          conditionText = `Total: ${isPositive ? '+' : ''}₹${Math.abs(totalPnl).toFixed(2)} (${isPositive ? '+' : ''}${totalPnlPercent.toFixed(2)}%)`;
+        }
+
         bodySectionHtml = `
           <div class="card-body-metrics-row">
-            <span class="meta-label-dim">Current Market Value (LTP: ₹${currentLTP.toFixed(2)})</span>
+            <div style="display: flex; justify-content: space-between; align-items: baseline;">
+              <span class="meta-label-dim">${stock.exchangeSymbol || `${stock.name}.NS`}</span>
+              ${syncBadge}
+            </div>
+
+            <!-- Current Value -->
             ${valueDisplay}
-            <div class="stock-sub-metrics">
-              <span class="stock-metric-pill">Buy: <strong>₹${stock.buyingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></span>
-              <span class="stock-metric-pill">Qty: <strong>${stock.quantity}</strong></span>
-              <span class="stock-metric-pill ${pnl >= 0 ? 'delta-positive' : 'delta-negative'}">
-                <strong>${pnl >= 0 ? '+' : ''}${pnlPercent}%</strong>
+
+            <!-- Financial Position Matrix -->
+            <div class="stock-financial-matrix">
+              <div class="stock-matrix-item">
+                <span class="matrix-label">Invested</span>
+                <span class="matrix-val">₹${totalInvested.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+              </div>
+              <div class="stock-matrix-item">
+                <span class="matrix-label">Avg Buy</span>
+                <span class="matrix-val">₹${stock.buyingPrice.toFixed(2)} (${stock.quantity} sh)</span>
+              </div>
+            </div>
+
+            <!-- Condition & Return Toggle Bar -->
+            <div class="stock-condition-bar">
+              <span class="stock-condition-pill ${isPositive ? 'condition-up' : 'condition-down'}">
+                ${conditionText}
               </span>
+
+              <!-- Switcher Button: 1D vs Total -->
+              <button class="stock-switch-mode-btn" id="btnSwitchMode_${stock.id}">
+                ${viewMode === 'day' ? 'Switch to Total' : 'Switch to 1D'}
+              </button>
             </div>
           </div>
         `;
@@ -270,11 +430,20 @@ export class StockController {
 
       this.container.appendChild(card);
 
+      // Event listeners
       const eyeBtn = card.querySelector(`#btnStockEye_${stock.id}`);
       if (eyeBtn) {
         eyeBtn.addEventListener('click', (e) => {
           e.stopPropagation();
           this.toggleStockEye(stock.id);
+        });
+      }
+
+      const switchBtn = card.querySelector(`#btnSwitchMode_${stock.id}`);
+      if (switchBtn) {
+        switchBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.toggleStockViewMode(stock.id);
         });
       }
 
