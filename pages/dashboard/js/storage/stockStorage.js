@@ -1,5 +1,5 @@
 /**
- * Stock Portfolio Storage
+ * Stock Portfolio Storage (With Live LTP and Original Baseline Support)
  */
 export class StockStorageManager {
   constructor() {
@@ -39,6 +39,8 @@ export class StockStorageManager {
       id: 'stock_' + Date.now(),
       name: cleanName,
       buyingPrice: price,
+      originalBuyingPrice: price, // Preserved original baseline
+      ltp: price, // Initialized with buy price until first live probe
       quantity: qty,
       isRevealed: false,
       updatedAt: Date.now()
@@ -60,6 +62,17 @@ export class StockStorageManager {
     if (!isNaN(price) && price >= 0) target.buyingPrice = price;
     if (!isNaN(qty) && qty > 0) target.quantity = qty;
 
+    target.updatedAt = Date.now();
+    this.saveStocks(stocks);
+    return true;
+  }
+
+  updateStockLTP(id, livePrice) {
+    const stocks = this.getStocks();
+    const target = stocks.find(s => s.id === id);
+    if (!target) return false;
+
+    target.ltp = parseFloat(livePrice);
     target.updatedAt = Date.now();
     this.saveStocks(stocks);
     return true;

@@ -9,10 +9,13 @@ import { SettingsManager } from './storage/settingsStorage.js';
 import { AppearanceManager } from './managers/appearanceManager.js';
 import { ThemeManager } from './managers/themeManager.js';
 import { WealthManager } from './managers/wealthManager.js';
+import { HistoricalLedgerService } from './services/historicalLedgerService.js';
+import { MarketProbeService } from './services/marketProbeService.js';
 import { HeaderController } from './controllers/headerController.js';
 import { WealthCardController } from './controllers/wealthController.js';
 import { BankController } from './controllers/bankController.js';
 import { StockController } from './controllers/stockController.js';
+import { AnalyticsController } from './controllers/analyticsController.js';
 import { SettingsSheetController } from './controllers/settingsController.js';
 
 class App {
@@ -27,8 +30,22 @@ class App {
     this.bankStorage = new BankStorageManager();
     this.stockStorage = new StockStorageManager();
 
+    // Ledger & History Services
+    this.ledgerService = new HistoricalLedgerService(this.bankStorage, this.stockStorage);
+
     // Wealth Net Worth Engine
     this.wealthManager = new WealthManager(this.bankStorage, this.stockStorage);
+
+    // Autonomous Market Probe Engine
+    this.marketProbeService = new MarketProbeService(
+      this.stockStorage,
+      this.ledgerService,
+      () => {
+        if (this.wealthController) this.wealthController.render();
+        if (this.stockController) this.stockController.render();
+        if (this.analyticsController) this.analyticsController.render();
+      }
+    );
 
     // Controllers
     this.settingsController = null;
@@ -36,6 +53,7 @@ class App {
     this.wealthController = null;
     this.bankController = null;
     this.stockController = null;
+    this.analyticsController = null;
   }
 
   init() {
@@ -45,7 +63,7 @@ class App {
       return;
     }
 
-    // 1. Isolated Settings Controller
+    // 1. Settings Controller
     try {
       const user = this.userStorage.getUser();
       this.settingsController = new SettingsSheetController(
@@ -77,7 +95,7 @@ class App {
         user,
         this.appearanceManager,
         () => {
-          if (this.settingsController) this.settingsController.open();
+          if (this.settingsController) this.settingsController.openSettings();
         }
       );
       this.headerController.init();
@@ -95,6 +113,8 @@ class App {
 
     const onPortfolioDataChanged = () => {
       if (this.wealthController) this.wealthController.render();
+      if (this.analyticsController) this.analyticsController.render();
+      this.ledgerService.recordDailySnapshot('end');
     };
 
     // 5. Bank Accounts Carousel Controller
@@ -119,10 +139,28 @@ class App {
     } catch (err) {
       console.error('[App] Failed to initialize StockController:', err);
     }
+
+    // 7. Analytics & Financial Health Controller
+    try {
+      this.analyticsController = new AnalyticsController(
+        this.ledgerService,
+        this.bankStorage,
+        this.stockStorage
+      );
+      this.analyticsController.init();
+    } catch (err) {
+      console.error('[App] Failed to initialize AnalyticsController:', err);
+    }
+
+    // 8. Start Market Probe Canary Engine
+    try {
+      this.marketProbeService.init();
+    } catch (err) {
+      console.error('[App] Failed to initialize MarketProbeService:', err);
+    }
   }
 }
 
-// Directly initialize without waiting for DOMContentLoaded (since type="module" is already deferred)
 const app = new App();
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', () => app.init());

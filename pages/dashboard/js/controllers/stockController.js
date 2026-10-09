@@ -139,7 +139,7 @@ export class StockController {
     if (cards.length <= 1) return;
 
     const scrollLeft = this.container.scrollLeft;
-    const cardWidth = cards[0].offsetWidth + 12;
+    const cardWidth = cards[0].offsetWidth + 14;
     const activeIndex = Math.round(scrollLeft / cardWidth);
 
     const dots = this.dotsContainer.querySelectorAll('.carousel-dot');
@@ -176,7 +176,7 @@ export class StockController {
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
         <span class="empty-headline">No Stocks Added</span>
-        <span class="empty-subtext">Add company shares with buying price and quantity to calculate investment value.</span>
+        <span class="empty-subtext">Add company shares with buying price and quantity to track live LTP performance.</span>
       `;
       this.container.appendChild(placeholder);
       return;
@@ -188,7 +188,11 @@ export class StockController {
 
       const badgeHtml = StockBrandHelper.getStockBadge(stock.name);
       const isStockRevealed = Boolean(stock.isRevealed);
-      const totalHoldingVal = (stock.buyingPrice || 0) * (stock.quantity || 0);
+      
+      const currentLTP = stock.ltp || stock.buyingPrice;
+      const totalHoldingVal = currentLTP * (stock.quantity || 0);
+      const pnl = (currentLTP - stock.buyingPrice) * stock.quantity;
+      const pnlPercent = stock.buyingPrice > 0 ? ((currentLTP - stock.buyingPrice) / stock.buyingPrice * 100).toFixed(1) : 0;
 
       let valueDisplay = '';
       if (!isStockRevealed) {
@@ -203,7 +207,7 @@ export class StockController {
       if (isEditing) {
         bodySectionHtml = `
           <div class="card-inline-edit-box">
-            <span class="meta-label-dim">Edit Price & Quantity</span>
+            <span class="meta-label-dim">Edit Buy Price & Shares</span>
             <div class="card-inline-inputs-row">
               <input type="number" id="inlineStockPrice_${stock.id}" class="card-inline-input" placeholder="Buy Price (₹)" step="any" min="0" value="${stock.buyingPrice}">
               <input type="number" id="inlineStockQty_${stock.id}" class="card-inline-input" placeholder="Shares" step="any" min="1" value="${stock.quantity}">
@@ -226,11 +230,14 @@ export class StockController {
       } else {
         bodySectionHtml = `
           <div class="card-body-metrics-row">
-            <span class="meta-label-dim">Total Holding Value</span>
+            <span class="meta-label-dim">Current Market Value (LTP: ₹${currentLTP.toFixed(2)})</span>
             ${valueDisplay}
             <div class="stock-sub-metrics">
               <span class="stock-metric-pill">Buy: <strong>₹${stock.buyingPrice.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong></span>
-              <span class="stock-metric-pill">Shares: <strong>${stock.quantity}</strong></span>
+              <span class="stock-metric-pill">Qty: <strong>${stock.quantity}</strong></span>
+              <span class="stock-metric-pill ${pnl >= 0 ? 'delta-positive' : 'delta-negative'}">
+                <strong>${pnl >= 0 ? '+' : ''}${pnlPercent}%</strong>
+              </span>
             </div>
           </div>
         `;

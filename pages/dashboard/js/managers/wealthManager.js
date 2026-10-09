@@ -1,5 +1,6 @@
 /**
  * Total Wealth Net Worth Calculation Engine
+ * Aggregates verified bank ledger balances and live stock LTP holdings
  */
 export class WealthManager {
   constructor(bankStorage, stockStorage) {
@@ -35,8 +36,9 @@ export class WealthManager {
     });
 
     stocks.forEach(stock => {
-      if (stock.buyingPrice && stock.quantity) {
-        total += Number(stock.buyingPrice) * Number(stock.quantity);
+      const activePrice = stock.ltp || stock.buyingPrice;
+      if (activePrice && stock.quantity) {
+        total += Number(activePrice) * Number(stock.quantity);
         hasEntries = true;
       }
     });
@@ -58,14 +60,14 @@ export class WealthManager {
       return {
         valueText: 'Calculating Portfolio…',
         isMasked: false,
-        statusSubtext: 'Aggregating verified ledger balances & stocks'
+        statusSubtext: 'Aggregating verified ledger balances & live LTP'
       };
     }
 
     return {
       valueText: `₹${Number(calculatedValue).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`,
       isMasked: false,
-      statusSubtext: 'Total net worth updated (Banks + Stocks)'
+      statusSubtext: 'Total net worth updated (Banks + Equities)'
     };
   }
 }
