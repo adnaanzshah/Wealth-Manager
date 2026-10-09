@@ -1,6 +1,6 @@
 /**
- * Structured Relational Ledger & Historical Pruning Engine
- * Includes fine-grained time period ledger resets and deduplicated ticker mappings.
+ * Relational Structured Ledger & Snapshot Storage - v1.5
+ * Architecture: IndexedDB with Strict Timeline Pruning & Ticker Mappings.
  */
 
 export class SQLiteLedgerService {
@@ -40,7 +40,7 @@ export class SQLiteLedgerService {
       };
 
       request.onerror = (event) => {
-        console.error('[SQLiteLedgerService] Failed opening DB:', event.target.error);
+        console.error('[SQLiteLedgerService] Failed opening IndexedDB:', event.target.error);
         reject(event.target.error);
       };
     });
@@ -67,7 +67,7 @@ export class SQLiteLedgerService {
       return {
         id: s.id,
         name: s.name,
-        exchangeSymbol: s.exchangeSymbol || `${s.name}.NS`,
+        exchangeSymbol: s.exchangeSymbol || `${s.name.replace(/\s+/g, '')}.NS`,
         buyingPrice: s.buyingPrice,
         ltp: activePrice,
         quantity: s.quantity,
@@ -229,7 +229,7 @@ export class SQLiteLedgerService {
 
   async getStoredTicker(inputAlias) {
     const db = await this.openDB();
-    const key = inputAlias.trim().toUpperCase();
+    const key = (inputAlias || '').trim().toUpperCase();
     return new Promise((resolve) => {
       const tx = db.transaction('ticker_mappings', 'readonly');
       const store = tx.objectStore('ticker_mappings');
@@ -239,15 +239,11 @@ export class SQLiteLedgerService {
     });
   }
 
-  /**
-   * Saves or overwrites mapping and purges stale duplicates
-   */
   async saveTickerMapping(inputAlias, exchangeSymbol) {
     const db = await this.openDB();
-    const cleanAlias = inputAlias.trim().toUpperCase();
-    const cleanSymbol = exchangeSymbol.trim().toUpperCase();
+    const cleanAlias = (inputAlias || '').trim().toUpperCase();
+    const cleanSymbol = (exchangeSymbol || '').trim().toUpperCase().replace(/\s+/g, '');
 
-    // Remove any conflicting old keys pointing to obsolete tickers
     const all = await this.getAllTickerMappings();
     const toDelete = all.filter(m => m.inputAlias === cleanAlias && m.exchangeSymbol !== cleanSymbol);
 
@@ -286,6 +282,11 @@ export class SQLiteLedgerService {
 
     const defaults = {
       "SJVN": "SJVN.NS",
+      "IOCL": "IOC.NS",
+      "IOC": "IOC.NS",
+      "INDIAN OIL": "IOC.NS",
+      "ASHOKA BUILDCON": "ASHOKA.NS",
+      "ASHOKA": "ASHOKA.NS",
       "RELIANCE": "RELIANCE.NS",
       "TCS": "TCS.NS",
       "INFY": "INFY.NS",

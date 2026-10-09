@@ -1,7 +1,8 @@
 /**
- * Settings Controller
- * Owns Developer Tools & Diagnostics (System File Checker + Live Stock Checker)
- * along with the Historical Data Reset Controller.
+ * Settings & Diagnostics Orchestrator - v1.5
+ * Architecture: Object-Oriented Programming (OOP)
+ * Owns Settings Modal, Developer Tools (File Checker + Live Stock Verifier),
+ * Historical Reset Modal, and Ticker Database Explorer.
  */
 
 export class SettingsSheetController {
@@ -113,7 +114,7 @@ export class SettingsSheetController {
       });
     }
 
-    // 1. Unified Developer Tools & Diagnostics Window
+    // 1. Developer Tools (File Integrity + Live Stock Verifier)
     if (openToolsBtn) {
       openToolsBtn.addEventListener('click', () => {
         this.close();
@@ -139,7 +140,7 @@ export class SettingsSheetController {
       verifyStockBtn.addEventListener('click', () => this.executeStockVerificationProbe());
     }
 
-    // 2. Reset Timeline Stats Modal
+    // 2. Timeline Stats Reset Modal
     if (openResetBtn) {
       openResetBtn.addEventListener('click', () => {
         this.close();
@@ -159,13 +160,13 @@ export class SettingsSheetController {
         const select = document.getElementById('resetPeriodSelector');
         const period = select ? select.value : 'current_month';
         const deletedCount = await this.sqliteLedger.resetSnapshotsForPeriod(period);
-        alert(`Successfully purged ${deletedCount} records for the selected period.`);
+        alert(`Purged ${deletedCount} historical snapshots.`);
         if (this.resetBackdrop) this.resetBackdrop.classList.remove('open');
         if (typeof this.onDataReset === 'function') this.onDataReset();
       });
     }
 
-    // 3. Ticker Database Window
+    // 3. Ticker Database Explorer
     if (openTickerDbBtn) {
       openTickerDbBtn.addEventListener('click', async () => {
         this.close();
@@ -196,8 +197,6 @@ export class SettingsSheetController {
       });
     }
   }
-
-  // --- Diagnostics Implementation ---
 
   async testModule(item) {
     if (item.isCss) {
@@ -269,12 +268,12 @@ export class SettingsSheetController {
 
     const raw = input.value.trim().toUpperCase();
     if (!raw) {
-      output.innerHTML = '<span style="color:#ff3b30;">Please enter a stock name or ticker (e.g. SJVN, SJVN.NS).</span>';
+      output.innerHTML = '<span style="color:#ff3b30;">Please enter a stock name or ticker (e.g. IOC, SJVN.NS).</span>';
       return;
     }
 
     const targetSymbol = raw.includes('.') ? raw : `${raw}.NS`;
-    output.innerHTML = `<span style="opacity:0.6;">Contacting market proxy for <strong>${targetSymbol}</strong>...</span>`;
+    output.innerHTML = `<span style="opacity:0.6;">Contacting live proxy for <strong>${targetSymbol}</strong>...</span>`;
 
     const quote = await this.marketProbeService.fetchLiveQuote(targetSymbol);
 
@@ -294,7 +293,7 @@ export class SettingsSheetController {
     } else {
       output.innerHTML = `
         <div style="color:#ff3b30; font-weight:700; margin-bottom:4px;">✗ Failed to pull price for ${targetSymbol}</div>
-        <div style="font-size:11.5px; opacity:0.7;">Make sure the exchange symbol matches (e.g. SJVN.NS for NSE, or SJVN.BO for BSE).</div>
+        <div style="font-size:11.5px; opacity:0.7;">Check that the symbol is exact on Yahoo Finance (e.g. IOC.NS or ASHOKA.NS).</div>
       `;
     }
   }

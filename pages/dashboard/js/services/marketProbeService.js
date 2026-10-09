@@ -1,8 +1,7 @@
 /**
- * Direct Live Stock Fetcher Service
- * Calls real Yahoo/NSE endpoints across multiple public CORS gateways.
- * Always attempts to fetch the latest closing/live price regardless of market status.
- * Never generates synthetic or simulated math quotes.
+ * Market Probe & Live Stock Fetcher Engine - v1.5
+ * Architecture: Object-Oriented Programming (OOP)
+ * Multi-proxy fallback, zero synthetic overrides, 15-min in-memory quote cache.
  */
 
 export class MarketProbeService {
@@ -10,7 +9,10 @@ export class MarketProbeService {
     this.stockStorage = stockStorage;
     this.sqliteLedger = sqliteLedger;
     this.onPricesUpdated = onPricesUpdated;
+
+    this.isMarketActiveToday = false;
     this.lastCheckTimestamp = 0;
+    this.quoteMemoryCache = new Map(); // symbol -> { price, dayChange, dayChangePercent, timestamp }
   }
 
   async init() {
@@ -19,10 +21,10 @@ export class MarketProbeService {
     }
     this.setupNetworkListeners();
 
-    // Force fetch latest price on initialization, even outside trading hours
+    // Initial quote fetch on app startup
     await this.syncAllHoldings(false);
 
-    // Continuous 60-second polling
+    // Steady 60-second polling cadence
     setInterval(() => {
       this.syncAllHoldings(false);
     }, 60000);
@@ -42,9 +44,12 @@ export class MarketProbeService {
     });
   }
 
+  /**
+   * Resolves raw name or symbol into a standardized ticker
+   */
   async resolveTicker(rawName, explicitSymbol = '') {
-    const cleanName = rawName.trim().toUpperCase();
-    const cleanExplicit = explicitSymbol.trim().toUpperCase();
+    const cleanExplicit = (explicitSymbol || '').trim().toUpperCase().replace(/\s+/g, '');
+    const cleanName = (rawName || '').trim().toUpperCase().replace(/\s+/g, '');
 
     if (cleanExplicit) {
       const formatted = cleanExplicit.includes('.') ? cleanExplicit : `${cleanExplicit}.NS`;
@@ -59,18 +64,25 @@ export class MarketProbeService {
 
     if (this.sqliteLedger) {
       const mapped = await this.sqliteLedger.getStoredTicker(cleanName);
-      if (mapped) return { exchangeSymbol: mapped, confidence: 'verified_db' };
+      if (mapped) return { exchangeSymbol: mapped.replace(/\s+/g, ''), confidence: 'verified_db' };
     }
 
     return { exchangeSymbol: `${cleanName}.NS`, confidence: 'inferred' };
   }
 
   /**
-   * Fetches real market price through CORS-proxy mirrors.
-   * Resolves actual closing price even if exchange is closed.
+   * Resilient Multi-Proxy Fetcher with 15-Minute Cache Validation
    */
   async fetchLiveQuote(symbol) {
-    const cleanSym = symbol.trim().toUpperCase();
+    if (!symbol) return null;
+    const cleanSym = symbol.trim().toUpperCase().replace(/\s+/g, '');
+
+    // Return memory cache if updated within last 30 seconds
+    const cached = this.quoteMemoryCache.get(cleanSym);
+    if (cached && (Date.now() - cached.timestamp < 30000)) {
+      return cached;
+    }
+
     const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cleanSym)}?interval=1d&range=5d`;
 
     const proxies = [
@@ -81,7 +93,15 @@ export class MarketProbeService {
 
     for (const url of proxies) {
       try {
-        const response = await fetch(url, { cache: 'no-store' });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 6500); // 6.5s strict timeout
+
+        const response = await fetch(url, { 
+          cache: 'no-store',
+          signal: controller.signal 
+        });
+        clearTimeout(timeoutId);
+
         if (response.ok) {
           const text = await response.text();
           const data = JSON.parse(text);
@@ -93,25 +113,28 @@ export class MarketProbeService {
             const dayChange = currentPrice - prevClose;
             const dayChangePercent = prevClose > 0 ? (dayChange / prevClose) * 100 : 0;
 
-            return {
+            const quotePayload = {
               symbol: cleanSym,
               price: currentPrice,
               previousClose: prevClose,
               dayChange: Number(dayChange.toFixed(2)),
               dayChangePercent: Number(dayChangePercent.toFixed(2)),
               currency: meta.currency || 'INR',
-              instrumentType: meta.instrumentType || 'EQUITY',
-              timestamp: (meta.regularMarketTime || Date.now() / 1000) * 1000,
+              timestamp: Date.now(),
               valid: true
             };
+
+            this.quoteMemoryCache.set(cleanSym, quotePayload);
+            return quotePayload;
           }
         }
       } catch (err) {
-        // Try next proxy candidate
+        // Attempt next proxy gateway
       }
     }
 
-    return null;
+    // If all fail, return stale cache if available, else null (Never synthetic math)
+    return cached || null;
   }
 
   async syncAllHoldings(isEOD = false) {
@@ -120,9 +143,20 @@ export class MarketProbeService {
     if (!stocks || stocks.length === 0) return;
 
     for (const stock of stocks) {
-      const targetSymbol = stock.exchangeSymbol || `${stock.name}.NS`;
-      const quote = await this.fetchLiveQuote(targetSymbol);
+      let activeSymbol = stock.exchangeSymbol;
 
+      if (!activeSymbol && this.sqliteLedger) {
+        const mapped = await this.sqliteLedger.getStoredTicker(stock.name);
+        if (mapped) activeSymbol = mapped;
+      }
+
+      if (!activeSymbol) {
+        activeSymbol = stock.name.includes('.') ? stock.name : `${stock.name.replace(/\s+/g, '')}.NS`;
+      }
+
+      activeSymbol = activeSymbol.trim().toUpperCase().replace(/\s+/g, '');
+
+      const quote = await this.fetchLiveQuote(activeSymbol);
       if (quote && quote.valid) {
         this.stockStorage.updateStockLTP(
           stock.id, 

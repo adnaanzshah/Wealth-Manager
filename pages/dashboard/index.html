@@ -53,7 +53,7 @@
             <button class="ios-circle-btn" id="iosSettingsTrigger" aria-label="Open Settings" style="cursor: pointer; z-index: 100;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </button>
           </div>
@@ -246,7 +246,7 @@
           </div>
           <div class="ios-input-field-cell">
             <label class="ios-input-label" for="newStockSymbolInput">Official Symbol (Optional)</label>
-            <input type="text" id="newStockSymbolInput" class="ios-bare-input" placeholder="e.g. SJVN.NS, RELIANCE.NS, TCS.BO" autocomplete="off">
+            <input type="text" id="newStockSymbolInput" class="ios-bare-input" placeholder="e.g. SJVN.NS, RELIANCE.NS, IOC.NS" autocomplete="off">
           </div>
           <div class="ios-input-field-cell">
             <label class="ios-input-label" for="newStockBuyingPriceInput">Buying Price per Share (₹)</label>
@@ -287,7 +287,7 @@
         <div class="ios-inset-group">
           <div class="ios-input-field-cell">
             <label class="ios-input-label">If incorrect, enter correct symbol</label>
-            <input type="text" id="manualTickerCorrectInput" class="ios-bare-input" placeholder="e.g. SJVN.NS, TCS.BO">
+            <input type="text" id="manualTickerCorrectInput" class="ios-bare-input" placeholder="e.g. SJVN.NS, IOC.NS, ASHOKA.NS">
           </div>
         </div>
 
@@ -307,7 +307,6 @@
         <button class="ios-sheet-done" id="closeIosSheetBtn">Done</button>
       </div>
       <div class="ios-sheet-body">
-        <!-- Account Profile -->
         <div class="ios-inset-group">
           <div class="ios-cell">
             <div>
@@ -317,7 +316,6 @@
           </div>
         </div>
 
-        <!-- Preferences -->
         <div class="ios-inset-group">
           <div class="ios-cell">
             <div>
@@ -331,7 +329,7 @@
           </div>
         </div>
 
-        <!-- Single Master Container: Developer Tools & Diagnostics (Both File Checker + Live Stock Verifier) -->
+        <!-- Master Developer Tools Entry Point -->
         <div class="ios-inset-group">
           <button class="ios-cell ios-nav-row-btn" id="openDevToolsBtn" type="button">
             <div>
@@ -342,12 +340,12 @@
           </button>
         </div>
 
-        <!-- Historical Stats Data Reset Setting -->
+        <!-- Historical Stats Data Reset -->
         <div class="ios-inset-group">
           <button class="ios-cell ios-nav-row-btn" id="openResetStatsBtn" type="button">
             <div>
               <div class="ios-cell-label" style="color:#ff3b30;">Reset Historical Timeline Data</div>
-              <div class="ios-cell-sub">Purge corrupted snapshot stats for specific time horizons</div>
+              <div class="ios-cell-sub">Purge snapshot stats for specific time horizons</div>
             </div>
             <span class="ios-disclosure-indicator">›</span>
           </button>
@@ -364,7 +362,6 @@
           </button>
         </div>
 
-        <!-- Diagnostics Color Overlay -->
         <div class="ios-inset-group" id="devSettingsGroup">
           <div class="ios-cell">
             <div>
@@ -381,7 +378,7 @@
     </div>
   </div>
 
-  <!-- 5. Unified Developer Tools & Diagnostics Sheet (Both File Integrity & Live Stock Probe) -->
+  <!-- 5. Unified Developer Tools & Diagnostics Sheet -->
   <div class="ios-modal-backdrop" id="developerToolsBackdrop">
     <div class="ios-sheet diagnostics-sheet">
       <div class="ios-sheet-handle"></div>
@@ -398,14 +395,14 @@
           <div class="ios-input-field-cell">
             <label class="ios-input-label">Verify Stock Price & Exchange Ticker</label>
             <div style="display:flex; gap:8px;">
-              <input type="text" id="testStockTickerInput" class="ios-bare-input" placeholder="e.g. SJVN, SJVN.NS, INFY" style="flex:1;">
+              <input type="text" id="testStockTickerInput" class="ios-bare-input" placeholder="e.g. SJVN.NS, IOC.NS, ASHOKA.NS" style="flex:1;">
               <button class="ios-prominent-action-btn" id="executeStockCheckBtn" style="width:auto; padding:0 16px; border-radius:10px;">
                 Check
               </button>
             </div>
           </div>
           <div class="ios-cell" id="testStockOutputBox" style="font-size:13px; line-height:1.4;">
-            Enter a ticker and tap Check to inspect the direct live quote.
+            Enter a ticker and tap Check to test live quote retrieval.
           </div>
         </div>
 
@@ -465,8 +462,8 @@
           <div class="ios-input-field-cell">
             <label class="ios-input-label">Add Custom Stock Mapping</label>
             <div style="display: flex; gap: 8px;">
-              <input type="text" id="customAliasInput" class="ios-bare-input" placeholder="Name (e.g. SJVN)" style="flex: 1;">
-              <input type="text" id="customSymbolInput" class="ios-bare-input" placeholder="Symbol (e.g. SJVN.NS)" style="flex: 1;">
+              <input type="text" id="customAliasInput" class="ios-bare-input" placeholder="Name (e.g. IOCL)" style="flex: 1;">
+              <input type="text" id="customSymbolInput" class="ios-bare-input" placeholder="Symbol (e.g. IOC.NS)" style="flex: 1;">
             </div>
           </div>
           <button class="ios-prominent-action-btn" id="addCustomMappingBtn" style="border-radius: 0; margin-top: 2px;">
@@ -478,6 +475,218 @@
       </div>
     </div>
   </div>
+
+  <!-- FAIL-SAFE DIAGNOSTICS & SYSTEM ENGINE SCRIPT -->
+  <script>
+    (function() {
+      // Diagnostic File Registry categorized by architectural layers
+      var diagnosticRegistry = {
+        "Core & Entrypoint": [
+          { name: "app.js", path: "./js/app.js" },
+          { name: "config.js", path: "./js/config.js" },
+          { name: "helpers.js", path: "./js/helpers.js" }
+        ],
+        "Storage Models": [
+          { name: "userStorage.js", path: "./js/storage/userStorage.js" },
+          { name: "bankStorage.js", path: "./js/storage/bankStorage.js" },
+          { name: "stockStorage.js", path: "./js/storage/stockStorage.js" },
+          { name: "settingsStorage.js", path: "./js/storage/settingsStorage.js" },
+          { name: "sqliteLedgerService.js", path: "./js/storage/sqliteLedgerService.js" }
+        ],
+        "Services & Engines": [
+          { name: "marketProbeService.js", path: "./js/services/marketProbeService.js" }
+        ],
+        "State & Logic Managers": [
+          { name: "appearanceManager.js", path: "./js/managers/appearanceManager.js" },
+          { name: "themeManager.js", path: "./js/managers/themeManager.js" },
+          { name: "wealthManager.js", path: "./js/managers/wealthManager.js" }
+        ],
+        "UI View Controllers": [
+          { name: "headerController.js", path: "./js/controllers/headerController.js" },
+          { name: "wealthController.js", path: "./js/controllers/wealthController.js" },
+          { name: "bankController.js", path: "./js/controllers/bankController.js" },
+          { name: "stockController.js", path: "./js/controllers/stockController.js" },
+          { name: "analyticsController.js", path: "./js/controllers/analyticsController.js" },
+          { name: "settingsController.js", path: "./js/controllers/settingsController.js" }
+        ],
+        "Stylesheets (CSS Modules)": [
+          { name: "base.css", path: "./css/base.css" },
+          { name: "header.css", path: "./css/header.css" },
+          { name: "wealth.css", path: "./css/wealth.css" },
+          { name: "carousel.css", path: "./css/carousel.css" },
+          { name: "analytics.css", path: "./css/analytics.css" },
+          { name: "upcoming.css", path: "./css/upcoming.css" },
+          { name: "footer.css", path: "./css/footer.css" },
+          { name: "modals.css", path: "./css/modals.css" }
+        ]
+      };
+
+      // Accurate file status check using HTTP response
+      function testFile(item) {
+        return fetch(item.path, { method: 'HEAD' })
+          .then(function(res) {
+            return { name: item.name, ok: res.ok, status: res.ok ? "OK" : "404" };
+          })
+          .catch(function(err) {
+            return fetch(item.path)
+              .then(function(res) {
+                return { name: item.name, ok: res.ok, status: res.ok ? "OK" : "404" };
+              })
+              .catch(function() {
+                return { name: item.name, ok: false, status: "ERR" };
+              });
+          });
+      }
+
+      function renderFileDiagnostics() {
+        var container = document.getElementById("devFileDiagnosticsList");
+        if (!container) return;
+        container.innerHTML = '<div style="padding: 16px; font-size: 13px; opacity: 0.6; text-align: center;">Scanning all project files...</div>';
+
+        var categories = Object.keys(diagnosticRegistry);
+        var allPromises = [];
+
+        categories.forEach(function(cat) {
+          diagnosticRegistry[cat].forEach(function(item) {
+            allPromises.push(testFile(item).then(function(res) { return { category: cat, result: res }; }));
+          });
+        });
+
+        Promise.all(allPromises).then(function(completed) {
+          container.innerHTML = '';
+          categories.forEach(function(cat) {
+            var items = completed.filter(function(c) { return c.category === cat; });
+            var section = document.createElement("div");
+            section.className = "ios-inset-group diag-category-group";
+            var header = document.createElement("div");
+            header.className = "diag-group-header";
+            header.innerText = cat;
+            section.appendChild(header);
+
+            items.forEach(function(entry) {
+              var row = document.createElement("div");
+              row.className = "ios-cell diag-item-row";
+              var isOk = entry.result.ok;
+              row.innerHTML = 
+                '<div class="diag-item-left">' +
+                  '<span class="diag-status-icon">' + (isOk ? '🟢' : '🔴') + '</span>' +
+                  '<span class="diag-file-name">' + entry.result.name + '</span>' +
+                '</div>' +
+                '<span class="diag-status-pill ' + (isOk ? 'diag-status-ok' : 'diag-status-error') + '">' +
+                  entry.result.status +
+                '</span>';
+              section.appendChild(row);
+            });
+            container.appendChild(section);
+          });
+        });
+      }
+
+      // Live stock quote checker with multi-proxy fallback
+      async function executeStockCheck() {
+        var input = document.getElementById('testStockTickerInput');
+        var output = document.getElementById('testStockOutputBox');
+        if (!input || !output) return;
+
+        var raw = input.value.trim().toUpperCase();
+        if (!raw) {
+          output.innerHTML = '<span style="color:#ff3b30;">Please enter a ticker (e.g. IOC.NS, ASHOKA.NS).</span>';
+          return;
+        }
+
+        var sym = raw.includes('.') ? raw : raw + '.NS';
+        output.innerHTML = '<span style="opacity:0.6;">Checking proxies for <strong>' + sym + '</strong>...</span>';
+
+        var targetUrl = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(sym) + '?interval=1d&range=2d';
+        var proxies = [
+          'https://corsproxy.io/?url=' + encodeURIComponent(targetUrl),
+          'https://api.allorigins.win/raw?url=' + encodeURIComponent(targetUrl),
+          'https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(targetUrl)
+        ];
+
+        var found = false;
+        for (var i = 0; i < proxies.length; i++) {
+          try {
+            var res = await fetch(proxies[i], { cache: 'no-store' });
+            if (res.ok) {
+              var text = await res.text();
+              var data = JSON.parse(text);
+              var meta = data?.chart?.result?.[0]?.meta;
+              if (meta && typeof meta.regularMarketPrice === 'number' && meta.regularMarketPrice > 0) {
+                var price = meta.regularMarketPrice;
+                var prevClose = meta.chartPreviousClose || meta.previousClose || price;
+                var diff = price - prevClose;
+                var pct = prevClose > 0 ? (diff / prevClose) * 100 : 0;
+                var sign = diff >= 0 ? '+' : '';
+
+                output.innerHTML = 
+                  '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                    '<strong style="color:#34c759; font-size:14px;">✓ ' + sym + ' Verified</strong>' +
+                    '<span style="font-size:11px; opacity:0.6;">' + (meta.currency || 'INR') + '</span>' +
+                  '</div>' +
+                  '<div style="font-size:22px; font-weight:800; margin:4px 0;">₹' + price.toFixed(2) + '</div>' +
+                  '<div style="font-size:12px; font-weight:600; color:' + (diff >= 0 ? '#34c759' : '#ff3b30') + ';">' +
+                    '1D: ' + sign + '₹' + diff.toFixed(2) + ' (' + sign + pct.toFixed(2) + '%)' +
+                  '</div>';
+                found = true;
+                break;
+              }
+            }
+          } catch(e) {}
+        }
+
+        if (!found) {
+          output.innerHTML = 
+            '<div style="color:#ff3b30; font-weight:700;">✗ Failed to pull quote for ' + sym + '</div>' +
+            '<div style="font-size:11.5px; opacity:0.7;">Make sure the symbol is correct on Yahoo Finance (e.g. IOC.NS, ASHOKA.NS).</div>';
+        }
+      }
+
+      function setupModals() {
+        var openDevBtn = document.getElementById('openDevToolsBtn');
+        var devBackdrop = document.getElementById('developerToolsBackdrop');
+        var settingsBackdrop = document.getElementById('settingsBackdrop');
+        var closeDevBtn = document.getElementById('closeDevToolsBtn');
+        var rescanBtn = document.getElementById('refreshFileDiagnosticsBtn');
+        var checkStockBtn = document.getElementById('executeStockCheckBtn');
+
+        if (openDevBtn && devBackdrop && settingsBackdrop) {
+          openDevBtn.addEventListener('click', function() {
+            settingsBackdrop.classList.remove('open');
+            devBackdrop.classList.add('open');
+            renderFileDiagnostics();
+          });
+        }
+
+        if (closeDevBtn && devBackdrop && settingsBackdrop) {
+          closeDevBtn.addEventListener('click', function() {
+            devBackdrop.classList.remove('open');
+            settingsBackdrop.classList.add('open');
+          });
+        }
+
+        if (devBackdrop) {
+          devBackdrop.addEventListener('click', function(e) {
+            if (e.target === devBackdrop) devBackdrop.classList.remove('open');
+          });
+        }
+
+        if (rescanBtn) {
+          rescanBtn.addEventListener('click', renderFileDiagnostics);
+        }
+
+        if (checkStockBtn) {
+          checkStockBtn.addEventListener('click', executeStockCheck);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', setupModals);
+      } else {
+        setupModals();
+      }
+    })();
+  </script>
 
   <!-- Module Entrypoint -->
   <script type="module" src="js/app.js"></script>
