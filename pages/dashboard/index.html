@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Wealth Manager</title>
   
-  <!-- Modular CSS Architecture -->
+  <!-- Master Base CSS Hub & Modular Stylesheets -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/header.css">
   <link rel="stylesheet" href="css/wealth.css">
@@ -16,7 +16,7 @@
 </head>
 <body class="theme-dark">
 
-  <!-- Root Dynamic App Container -->
+  <!-- Root Dynamic App Container (Free Natural Scroll, No Scrollbars) -->
   <div id="app" class="theme-normal">
 
     <!-- 1. Header Module -->
@@ -55,7 +55,7 @@
             <button class="ios-circle-btn" id="iosSettingsTrigger" aria-label="Open Settings" style="cursor: pointer; z-index: 100;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1 0 2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </button>
           </div>
@@ -194,6 +194,7 @@
   </div>
 
   <!-- iOS Modals -->
+  <!-- 1. Add Bank Account Modal -->
   <div class="ios-modal-backdrop" id="addBankBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -217,6 +218,7 @@
     </div>
   </div>
 
+  <!-- 2. Add Stock Holding Modal -->
   <div class="ios-modal-backdrop" id="addStockBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -244,7 +246,7 @@
     </div>
   </div>
 
-  <!-- Isolated Native Settings Sheet Modal with Real-Time File Diagnostic Widget -->
+  <!-- 3. Primary Settings Modal (Clean iOS Inset Layout) -->
   <div class="ios-modal-backdrop" id="settingsBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -253,6 +255,7 @@
         <button class="ios-sheet-done" id="closeIosSheetBtn">Done</button>
       </div>
       <div class="ios-sheet-body">
+        <!-- Account Profile Info -->
         <div class="ios-inset-group">
           <div class="ios-cell">
             <div>
@@ -262,17 +265,7 @@
           </div>
         </div>
 
-        <!-- Real-Time System & File Health Diagnostic Widget -->
-        <div class="ios-inset-group" id="diagnosticsGroup">
-          <div class="ios-cell diagnostic-header-cell">
-            <span class="ios-cell-label" style="font-weight: 700; text-transform: uppercase; font-size: 11px; letter-spacing: 0.05em;">Module Health Check</span>
-            <button class="diagnostic-refresh-btn" id="refreshDiagnosticsBtn">Refresh</button>
-          </div>
-          <div id="diagnosticsList">
-            <!-- Injected by standalone diagnostic runner -->
-          </div>
-        </div>
-
+        <!-- Preferences Group -->
         <div class="ios-inset-group">
           <div class="ios-cell">
             <div>
@@ -286,6 +279,18 @@
           </div>
         </div>
 
+        <!-- System & File Diagnostics Entry Point (Drill-down link) -->
+        <div class="ios-inset-group">
+          <button class="ios-cell ios-nav-row-btn" id="openDiagnosticsBtn" type="button">
+            <div>
+              <div class="ios-cell-label">System & File Diagnostics</div>
+              <div class="ios-cell-sub">Inspect segregated component & storage health</div>
+            </div>
+            <span class="ios-disclosure-indicator">›</span>
+          </button>
+        </div>
+
+        <!-- Developer Mode Overlay Toggle -->
         <div class="ios-inset-group" id="devSettingsGroup">
           <div class="ios-cell">
             <div>
@@ -302,109 +307,202 @@
     </div>
   </div>
 
-  <!-- COMPLETELY ISOLATED STANDALONE DIAGNOSTICS & SETTINGS CONTROLLER -->
+  <!-- 4. Dedicated Diagnostics Sub-Sheet (Segregated By Architectural Layers) -->
+  <div class="ios-modal-backdrop" id="diagnosticsBackdrop">
+    <div class="ios-sheet diagnostics-sheet">
+      <div class="ios-sheet-handle"></div>
+      <div class="ios-sheet-header">
+        <button class="ios-sheet-back-btn" id="backToSettingsBtn" type="button">‹ Settings</button>
+        <span class="ios-sheet-title">Diagnostics</span>
+        <button class="diagnostic-refresh-btn" id="refreshDiagnosticsBtn" type="button">Refresh</button>
+      </div>
+      <div class="ios-sheet-body" id="diagnosticsContainer">
+        <!-- Dynamically injected segregated tables -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Isolated Fail-Safe Settings & Diagnostics Controller Script -->
   <script>
     (function() {
-      var filesToCheck = [
-        { name: 'config.js', path: './js/config.js' },
-        { name: 'helpers.js', path: './js/helpers.js' },
-        { name: 'userStorage.js', path: './js/storage/userStorage.js' },
-        { name: 'bankStorage.js', path: './js/storage/bankStorage.js' },
-        { name: 'stockStorage.js', path: './js/storage/stockStorage.js' },
-        { name: 'settingsStorage.js', path: './js/storage/settingsStorage.js' },
-        { name: 'appearanceManager.js', path: './js/managers/appearanceManager.js' },
-        { name: 'themeManager.js', path: './js/managers/themeManager.js' },
-        { name: 'wealthManager.js', path: './js/managers/wealthManager.js' },
-        { name: 'headerController.js', path: './js/controllers/headerController.js' },
-        { name: 'wealthController.js', path: './js/controllers/wealthController.js' },
-        { name: 'bankController.js', path: './js/controllers/bankController.js' },
-        { name: 'stockController.js', path: './js/controllers/stockController.js' },
-        { name: 'settingsController.js', path: './js/controllers/settingsController.js' },
-        { name: 'app.js', path: './js/app.js' }
-      ];
+      // Diagnostic File Registry categorized by architectural layers
+      var diagnosticRegistry = {
+        "Core & Entrypoint": [
+          { name: "app.js", path: "./js/app.js" },
+          { name: "config.js", path: "./js/config.js" },
+          { name: "helpers.js", path: "./js/helpers.js" }
+        ],
+        "Storage & Persistence Models": [
+          { name: "userStorage.js", path: "./js/storage/userStorage.js" },
+          { name: "bankStorage.js", path: "./js/storage/bankStorage.js" },
+          { name: "stockStorage.js", path: "./js/storage/stockStorage.js" },
+          { name: "settingsStorage.js", path: "./js/storage/settingsStorage.js" }
+        ],
+        "State & Logic Managers": [
+          { name: "appearanceManager.js", path: "./js/managers/appearanceManager.js" },
+          { name: "themeManager.js", path: "./js/managers/themeManager.js" },
+          { name: "wealthManager.js", path: "./js/managers/wealthManager.js" }
+        ],
+        "UI View Controllers": [
+          { name: "headerController.js", path: "./js/controllers/headerController.js" },
+          { name: "wealthController.js", path: "./js/controllers/wealthController.js" },
+          { name: "bankController.js", path: "./js/controllers/bankController.js" },
+          { name: "stockController.js", path: "./js/controllers/stockController.js" },
+          { name: "settingsController.js", path: "./js/controllers/settingsController.js" }
+        ],
+        "Stylesheets (CSS Modules)": [
+          { name: "base.css", path: "./css/base.css", isCss: true },
+          { name: "header.css", path: "./css/header.css", isCss: true },
+          { name: "wealth.css", path: "./css/wealth.css", isCss: true },
+          { name: "carousel.css", path: "./css/carousel.css", isCss: true },
+          { name: "upcoming.css", path: "./css/upcoming.css", isCss: true },
+          { name: "footer.css", path: "./css/footer.css", isCss: true },
+          { name: "modals.css", path: "./css/modals.css", isCss: true }
+        ]
+      };
 
-      function checkSingleFile(file) {
-        return import(file.path)
+      function testModule(item) {
+        if (item.isCss) {
+          return fetch(item.path)
+            .then(function(res) {
+              return { name: item.name, ok: res.ok, status: res.ok ? "OK" : "404 Not Found" };
+            })
+            .catch(function(err) {
+              return { name: item.name, ok: false, status: err.message || "Failed" };
+            });
+        }
+        return import(item.path + "?t=" + Date.now())
           .then(function() {
-            return { name: file.name, ok: true, msg: 'OK' };
+            return { name: item.name, ok: true, status: "OK" };
           })
           .catch(function(err) {
-            var msg = err && err.message ? err.message : 'Missing / Syntax Error';
-            return { name: file.name, ok: false, msg: msg };
+            return { name: item.name, ok: false, status: err.message || "Import Error" };
           });
       }
 
-      function runFullDiagnostics() {
-        var listEl = document.getElementById('diagnosticsList');
-        if (!listEl) return;
+      function renderDiagnostics() {
+        var container = document.getElementById("diagnosticsContainer");
+        if (!container) return;
 
-        listEl.innerHTML = '<div style="padding: 12px 16px; font-size: 13px; opacity: 0.6;">Testing module files...</div>';
+        container.innerHTML = '<div style="padding: 16px; font-size: 13px; opacity: 0.6; text-align: center;">Scanning segregated modules...</div>';
 
-        var promises = filesToCheck.map(checkSingleFile);
+        var categories = Object.keys(diagnosticRegistry);
+        var allPromises = [];
 
-        Promise.all(promises).then(function(results) {
-          listEl.innerHTML = '';
-          results.forEach(function(res) {
-            var row = document.createElement('div');
-            row.className = 'ios-cell diag-item-row';
-            row.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 9px 16px;';
+        categories.forEach(function(cat) {
+          diagnosticRegistry[cat].forEach(function(item) {
+            allPromises.push(
+              testModule(item).then(function(res) {
+                return { category: cat, result: res };
+              })
+            );
+          });
+        });
 
-            row.innerHTML = 
-              '<div class="diag-item-left" style="display: flex; align-items: center; gap: 8px;">' +
-                '<span class="diag-status-icon">' + (res.ok ? '🟢' : '🔴') + '</span>' +
-                '<span class="diag-file-name" style="font-family: monospace; font-size: 12px; font-weight: 600;">' + res.name + '</span>' +
-              '</div>' +
-              '<span class="diag-status-pill ' + (res.ok ? 'diag-status-ok' : 'diag-status-error') + '" style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; text-transform: uppercase;">' + 
-                (res.ok ? 'OK' : 'FAIL') + 
-              '</span>';
+        Promise.all(allPromises).then(function(completed) {
+          container.innerHTML = '';
 
-            listEl.appendChild(row);
+          categories.forEach(function(cat) {
+            var items = completed.filter(function(c) { return c.category === cat; });
+            var section = document.createElement("div");
+            section.className = "ios-inset-group diag-category-group";
+
+            var header = document.createElement("div");
+            header.className = "diag-group-header";
+            header.innerText = cat;
+            section.appendChild(header);
+
+            items.forEach(function(entry) {
+              var row = document.createElement("div");
+              row.className = "ios-cell diag-item-row";
+              var isOk = entry.result.ok;
+
+              row.innerHTML = 
+                '<div class="diag-item-left">' +
+                  '<span class="diag-status-icon">' + (isOk ? '🟢' : '🔴') + '</span>' +
+                  '<span class="diag-file-name">' + entry.result.name + '</span>' +
+                '</div>' +
+                '<span class="diag-status-pill ' + (isOk ? 'diag-status-ok' : 'diag-status-error') + '">' +
+                  entry.result.status +
+                '</span>';
+
+              section.appendChild(row);
+            });
+
+            container.appendChild(section);
           });
         });
       }
 
-      function setupSettings() {
+      function setupModals() {
         var trigger = document.getElementById('iosSettingsTrigger');
-        var backdrop = document.getElementById('settingsBackdrop');
-        var closeBtn = document.getElementById('closeIosSheetBtn');
+        var settingsBackdrop = document.getElementById('settingsBackdrop');
+        var closeSettingsBtn = document.getElementById('closeIosSheetBtn');
+        var openDiagBtn = document.getElementById('openDiagnosticsBtn');
+        var diagBackdrop = document.getElementById('diagnosticsBackdrop');
+        var backBtn = document.getElementById('backToSettingsBtn');
         var refreshBtn = document.getElementById('refreshDiagnosticsBtn');
 
-        if (trigger && backdrop) {
+        // Open Settings
+        if (trigger && settingsBackdrop) {
           trigger.addEventListener('click', function(e) {
             e.preventDefault();
             e.stopPropagation();
-            backdrop.classList.add('open');
-            runFullDiagnostics();
+            settingsBackdrop.classList.add('open');
           });
         }
-        if (closeBtn && backdrop) {
-          closeBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            backdrop.classList.remove('open');
+
+        // Close Settings
+        if (closeSettingsBtn && settingsBackdrop) {
+          closeSettingsBtn.addEventListener('click', function() {
+            settingsBackdrop.classList.remove('open');
           });
         }
-        if (backdrop) {
-          backdrop.addEventListener('click', function(e) {
-            if (e.target === backdrop) backdrop.classList.remove('open');
+        if (settingsBackdrop) {
+          settingsBackdrop.addEventListener('click', function(e) {
+            if (e.target === settingsBackdrop) settingsBackdrop.classList.remove('open');
           });
         }
+
+        // Open Diagnostics Sub-sheet
+        if (openDiagBtn && diagBackdrop && settingsBackdrop) {
+          openDiagBtn.addEventListener('click', function() {
+            settingsBackdrop.classList.remove('open');
+            diagBackdrop.classList.add('open');
+            renderDiagnostics();
+          });
+        }
+
+        // Back from Diagnostics to Settings
+        if (backBtn && diagBackdrop && settingsBackdrop) {
+          backBtn.addEventListener('click', function() {
+            diagBackdrop.classList.remove('open');
+            settingsBackdrop.classList.add('open');
+          });
+        }
+        if (diagBackdrop) {
+          diagBackdrop.addEventListener('click', function(e) {
+            if (e.target === diagBackdrop) diagBackdrop.classList.remove('open');
+          });
+        }
+
+        // Refresh Diagnostics
         if (refreshBtn) {
-          refreshBtn.addEventListener('click', function(e) {
-            e.preventDefault();
-            runFullDiagnostics();
+          refreshBtn.addEventListener('click', function() {
+            renderDiagnostics();
           });
         }
       }
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', setupSettings);
+        document.addEventListener('DOMContentLoaded', setupModals);
       } else {
-        setupSettings();
+        setupModals();
       }
     })();
   </script>
 
-  <!-- Bootstraps Modules -->
+  <!-- ES6 Modules Entrypoint -->
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

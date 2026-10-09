@@ -1,73 +1,72 @@
 /* ==========================================================================
-   Upcoming Module: Stay Tuned Roadmap Card
+   Upcoming Module: Apple Liquid Glass Roadmap Card
    ========================================================================== */
 .upcoming-features-block {
   margin-top: 4px;
 }
 
 .upcoming-card-wrapper {
-  padding: 0 16px;
+  padding: 0 20px;
   width: 100%;
 }
 
 .upcoming-card {
   width: 100%;
-  border-radius: 20px;
-  padding: 22px 20px;
+  border-radius: var(--radius-card);
+  padding: 22px 24px;
   display: flex;
   flex-direction: column;
   position: relative;
-  transition: background-color 0.25s ease, border-color 0.25s ease;
+  overflow: hidden;
+  background: var(--glass-surface-bg);
+  backdrop-filter: blur(48px) saturate(210%);
+  -webkit-backdrop-filter: blur(48px) saturate(210%);
+  border: 0.5px solid var(--glass-stroke-hairline);
+  box-shadow: var(--glass-shadow);
 }
 
-body.theme-light .upcoming-card {
-  background: #ffffff;
-  border: 0.5px solid rgba(0, 0, 0, 0.12);
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
-}
-
-body.theme-dark .upcoming-card {
-  background: #121214;
-  border: 0.5px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+.upcoming-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, var(--glass-stroke-rim) 0%, transparent 100%);
+  opacity: 0.45;
+  pointer-events: none;
 }
 
 .upcoming-badge {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
   align-self: flex-start;
-  padding: 3px 8px;
-  border-radius: 6px;
-}
-
-body.theme-light .upcoming-badge {
-  background: #000000;
-  color: #ffffff;
-}
-
-body.theme-dark .upcoming-badge {
-  background: #ffffff;
-  color: #000000;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: var(--accent-contrast-bg);
+  color: var(--accent-contrast-fg);
+  position: relative;
+  z-index: 2;
 }
 
 .upcoming-title {
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   margin-bottom: 6px;
+  color: var(--canvas-text);
+  position: relative;
+  z-index: 2;
 }
-
-body.theme-light .upcoming-title { color: #000000; }
-body.theme-dark .upcoming-title { color: #ffffff; }
 
 .upcoming-desc {
-  font-size: 13px;
+  font-size: 13.5px;
   line-height: 1.45;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  color: var(--canvas-subtext);
+  position: relative;
+  z-index: 2;
 }
-
-body.theme-light .upcoming-desc { color: #86868b; }
-body.theme-dark .upcoming-desc { color: #8e8e93; }

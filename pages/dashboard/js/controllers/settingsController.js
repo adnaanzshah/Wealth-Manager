@@ -1,6 +1,5 @@
 /**
  * Settings Sheet Controller
- * Completely isolated: Guaranteed to open and display system diagnostics
  */
 export class SettingsSheetController {
   constructor(featureFlags, themeManager, settingsManager, user) {
@@ -19,9 +18,7 @@ export class SettingsSheetController {
     const devGroup = document.getElementById('devSettingsGroup');
     const nameEl = document.getElementById('sheetUserName');
     const emailEl = document.getElementById('sheetUserEmail');
-    const refreshDiagBtn = document.getElementById('refreshDiagnosticsBtn');
 
-    // Bulletproof trigger listener
     if (triggerBtn) {
       triggerBtn.addEventListener('click', (e) => {
         e.preventDefault();
@@ -59,52 +56,10 @@ export class SettingsSheetController {
         devGroup.style.display = 'none';
       }
     }
-
-    if (refreshDiagBtn) {
-      refreshDiagBtn.addEventListener('click', () => this.runDiagnostics());
-    }
-
-    this.runDiagnostics();
-  }
-
-  runDiagnostics() {
-    const listEl = document.getElementById('diagnosticsList');
-    if (!listEl) return;
-
-    const checks = [
-      { file: 'config.js', status: 'OK' },
-      { file: 'helpers.js', status: 'OK' },
-      { file: 'userStorage.js', status: localStorage.getItem('wealth_user_profile') !== null ? 'OK' : 'Fallback' },
-      { file: 'bankStorage.js', status: localStorage.getItem('wealth_bank_accounts') !== null ? 'OK' : 'Ready' },
-      { file: 'stockStorage.js', status: localStorage.getItem('wealth_stock_holdings') !== null ? 'OK' : 'Ready' },
-      { file: 'settingsStorage.js', status: 'OK' },
-      { file: 'appearanceManager.js', status: 'OK' },
-      { file: 'themeManager.js', status: 'OK' },
-      { file: 'wealthManager.js', status: 'OK' }
-    ];
-
-    listEl.innerHTML = '';
-    checks.forEach(item => {
-      const row = document.createElement('div');
-      row.className = 'ios-cell diag-item-row';
-      const isOk = item.status === 'OK' || item.status === 'Ready' || item.status === 'Fallback';
-
-      row.innerHTML = `
-        <div class="diag-item-left">
-          <span class="diag-status-icon">${isOk ? '🟢' : '🔴'}</span>
-          <span class="diag-file-name">${item.file}</span>
-        </div>
-        <span class="diag-status-pill ${isOk ? 'diag-status-ok' : 'diag-status-error'}">${item.status}</span>
-      `;
-      listEl.appendChild(row);
-    });
   }
 
   open() {
-    if (this.backdrop) {
-      this.runDiagnostics();
-      this.backdrop.classList.add('open');
-    }
+    if (this.backdrop) this.backdrop.classList.add('open');
   }
 
   close() {

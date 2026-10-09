@@ -1,18 +1,9 @@
 /* ==========================================================================
-   Header Module: Top Bar (50% Greeting/Name, 50% Actions)
+   Header Module: Top Bar (Fluid Natural Scroll with Liquid Glass Floating Aura)
    ========================================================================== */
 .header-module {
   width: 100%;
-  padding: 22px 16px 14px 16px;
-  transition: border-color 0.25s ease;
-}
-
-body.theme-light .header-module {
-  border-bottom: 0.5px solid rgba(0, 0, 0, 0.08);
-}
-
-body.theme-dark .header-module {
-  border-bottom: 0.5px solid rgba(255, 255, 255, 0.08);
+  padding: 24px 20px 16px 20px;
 }
 
 .top-bar-container {
@@ -23,7 +14,7 @@ body.theme-dark .header-module {
   justify-content: space-between;
 }
 
-/* Left Half: 50% width */
+/* Left Half: 50% */
 .topbar-left-box {
   width: 50%;
   display: flex;
@@ -40,15 +31,12 @@ body.theme-dark .header-module {
 }
 
 .greeting-text {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  line-height: 1.2;
+  color: var(--canvas-subtext);
 }
-
-body.theme-light .greeting-text { color: #86868b; }
-body.theme-dark .greeting-text { color: #8e8e93; }
 
 .username-slot {
   display: flex;
@@ -57,19 +45,17 @@ body.theme-dark .greeting-text { color: #8e8e93; }
 }
 
 .user-name-text {
-  font-size: 22px;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1.15;
+  color: var(--canvas-text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-body.theme-light .user-name-text { color: #000000; }
-body.theme-dark .user-name-text { color: #ffffff; }
-
-/* Right Half: 50% width */
+/* Right Half: 50% */
 .topbar-right-box {
   width: 50%;
   display: flex;
@@ -85,15 +71,22 @@ body.theme-dark .user-name-text { color: #ffffff; }
   justify-content: center;
 }
 
+/* Liquid Glass Circular Control Icons */
 .ios-circle-btn {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
+  background: var(--control-glass-bg);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border: 0.5px solid var(--control-glass-stroke);
+  box-shadow: var(--control-glass-shadow);
+  color: var(--canvas-text);
+  transition: transform 0.18s var(--ios-spring-snappy), background-color 0.2s ease;
 }
 
 .ios-circle-btn:active {
@@ -101,28 +94,6 @@ body.theme-dark .user-name-text { color: #ffffff; }
 }
 
 .ios-circle-btn svg {
-  width: 18px;
-  height: 18px;
-}
-
-body.theme-light .ios-circle-btn {
-  background: #ffffff;
-  color: #000000;
-  border: 0.5px solid rgba(0, 0, 0, 0.12);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-body.theme-light .ios-circle-btn:active {
-  background: #e5e5ea;
-}
-
-body.theme-dark .ios-circle-btn {
-  background: #1c1c1e;
-  color: #ffffff;
-  border: 0.5px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
-}
-
-body.theme-dark .ios-circle-btn:active {
-  background: #2c2c2e;
+  width: 20px;
+  height: 20px;
 }

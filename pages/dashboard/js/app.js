@@ -23,7 +23,7 @@ class App {
     this.settingsManager = new SettingsManager();
     this.userStorage = new UserStorageManager();
 
-    // Storage models
+    // Data models
     this.bankStorage = new BankStorageManager();
     this.stockStorage = new StockStorageManager();
 
@@ -45,7 +45,7 @@ class App {
       return;
     }
 
-    // 1. ISOLATED SETTINGS INITIALIZATION (Guaranteed to mount first)
+    // 1. Isolated Settings Controller
     try {
       const user = this.userStorage.getUser();
       this.settingsController = new SettingsSheetController(
