@@ -1,0 +1,80 @@
+/* ==========================================================================
+   Footer Module: Attribution & Social Profiles (Adnaan Shah)
+   ========================================================================== */
+.footer-module {
+  width: 100%;
+  margin-top: 10px;
+  padding: 24px 16px 36px 16px;
+  transition: border-color 0.25s ease;
+}
+
+body.theme-light .footer-module {
+  border-top: 0.5px solid rgba(0, 0, 0, 0.08);
+}
+
+body.theme-dark .footer-module {
+  border-top: 0.5px solid rgba(255, 255, 255, 0.08);
+}
+
+.footer-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.footer-author-text {
+  font-size: 13px;
+  letter-spacing: -0.01em;
+}
+
+body.theme-light .footer-author-text { color: #86868b; }
+body.theme-dark .footer-author-text { color: #8e8e93; }
+
+.footer-author-text strong {
+  font-weight: 700;
+}
+
+body.theme-light .footer-author-text strong { color: #000000; }
+body.theme-dark .footer-author-text strong { color: #ffffff; }
+
+.footer-social-links {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.social-icon-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.social-icon-btn:active {
+  transform: scale(0.92);
+}
+
+.social-icon-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+body.theme-light .social-icon-btn {
+  background: #ffffff;
+  color: #000000;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+body.theme-dark .social-icon-btn {
+  background: #1c1c1e;
+  color: #ffffff;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}

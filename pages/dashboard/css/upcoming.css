@@ -1,0 +1,73 @@
+/* ==========================================================================
+   Upcoming Module: Stay Tuned Roadmap Card
+   ========================================================================== */
+.upcoming-features-block {
+  margin-top: 4px;
+}
+
+.upcoming-card-wrapper {
+  padding: 0 16px;
+  width: 100%;
+}
+
+.upcoming-card {
+  width: 100%;
+  border-radius: 20px;
+  padding: 22px 20px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+body.theme-light .upcoming-card {
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+body.theme-dark .upcoming-card {
+  background: #121214;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.upcoming-badge {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  align-self: flex-start;
+  padding: 3px 8px;
+  border-radius: 6px;
+}
+
+body.theme-light .upcoming-badge {
+  background: #000000;
+  color: #ffffff;
+}
+
+body.theme-dark .upcoming-badge {
+  background: #ffffff;
+  color: #000000;
+}
+
+.upcoming-title {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin-bottom: 6px;
+}
+
+body.theme-light .upcoming-title { color: #000000; }
+body.theme-dark .upcoming-title { color: #ffffff; }
+
+.upcoming-desc {
+  font-size: 13px;
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+}
+
+body.theme-light .upcoming-desc { color: #86868b; }
+body.theme-dark .upcoming-desc { color: #8e8e93; }

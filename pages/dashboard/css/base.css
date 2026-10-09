@@ -1,0 +1,120 @@
+/* ==========================================================================
+   Base CSS: Reset, Full Page Natural Scroll, Themes & Diagnostic Debug Slots
+   ========================================================================== */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  width: 100%;
+  min-height: 100%;
+  overflow-x: hidden;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+/* Natural Page Flow: #app grows as long as its content, scrolling naturally without fixed traps */
+#app {
+  width: 100vw;
+  width: 100dvw;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.layout-section {
+  position: relative;
+  width: 100%;
+}
+
+.workspace-flow-partition {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding-bottom: 24px;
+}
+
+/* ==========================================================================
+   THEMES: LIGHT & DARK MONOCHROME
+   ========================================================================== */
+body.theme-light {
+  background-color: #f7f7fa;
+  color: #000000;
+}
+
+body.theme-light #app.theme-normal {
+  background-color: #f7f7fa;
+  color: #000000;
+}
+
+body.theme-dark {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+body.theme-dark #app.theme-normal {
+  background-color: #000000;
+  color: #ffffff;
+}
+
+/* ==========================================================================
+   DEBUGGING THEME: DIAGNOSTIC COLORS & TAGS
+   ========================================================================== */
+#app.theme-debugging {
+  background-color: #07090e !important;
+  outline: 3px dashed #ff0055;
+  outline-offset: -3px;
+}
+
+#app.theme-debugging .debug-slot-1 {
+  background-color: rgba(239, 68, 68, 0.12) !important;
+  outline: 1.5px solid #ef4444 !important;
+}
+
+#app.theme-debugging .debug-slot-2 {
+  background-color: rgba(59, 130, 246, 0.12) !important;
+  outline: 1.5px solid #3b82f6 !important;
+}
+
+#app.theme-debugging .debug-slot-3 {
+  background-color: rgba(16, 185, 129, 0.12) !important;
+  outline: 1.5px solid #10b981 !important;
+}
+
+#app.theme-debugging .debug-slot-4 {
+  background-color: rgba(245, 158, 11, 0.12) !important;
+  outline: 1.5px solid #f59e0b !important;
+}
+
+#app.theme-debugging .debug-slot-5 {
+  background-color: rgba(168, 85, 247, 0.12) !important;
+  outline: 1.5px solid #a855f7 !important;
+}
+
+.debug-tag {
+  display: none;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 6px;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.88);
+  color: #ffffff;
+  pointer-events: none;
+  z-index: 20;
+}
+
+#app.theme-debugging .debug-tag {
+  display: inline-block;
+}

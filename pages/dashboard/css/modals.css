@@ -1,0 +1,312 @@
+/* ==========================================================================
+   Modals CSS: iOS Sheets, Inputs, and System Diagnostics Widget
+   ========================================================================== */
+.ios-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  z-index: 1000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ios-modal-backdrop.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ios-sheet {
+  width: 100%;
+  max-width: 480px;
+  border-radius: 26px 26px 0 0;
+  overflow: hidden;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom, 24px);
+  transform: translateY(100%);
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ios-modal-backdrop.open .ios-sheet {
+  transform: translateY(0);
+}
+
+body.theme-light .ios-sheet {
+  background: #ffffff;
+  color: #000000;
+  border-top: 0.5px solid rgba(0, 0, 0, 0.15);
+}
+
+body.theme-dark .ios-sheet {
+  background: #1c1c1e;
+  color: #ffffff;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.15);
+}
+
+.ios-sheet-handle {
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  margin: 10px auto 14px auto;
+  flex-shrink: 0;
+}
+
+body.theme-light .ios-sheet-handle { background-color: rgba(0, 0, 0, 0.2); }
+body.theme-dark .ios-sheet-handle { background-color: rgba(255, 255, 255, 0.25); }
+
+.ios-sheet-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px 16px 20px;
+  flex-shrink: 0;
+}
+
+.ios-sheet-title {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.ios-sheet-done {
+  background: none;
+  border: none;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+body.theme-light .ios-sheet-done { color: #000000; }
+body.theme-dark .ios-sheet-done { color: #ffffff; }
+
+.ios-sheet-body {
+  padding: 0 20px 20px 20px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.ios-inset-group {
+  border-radius: 14px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+body.theme-light .ios-inset-group {
+  background: #f2f2f7;
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+}
+
+body.theme-dark .ios-inset-group {
+  background: #2c2c2e;
+  border: 0.5px solid rgba(255, 255, 255, 0.1);
+}
+
+.ios-cell {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 13px 16px;
+}
+
+.ios-cell:last-child {
+  border-bottom: none;
+}
+
+body.theme-light .ios-cell { border-bottom: 0.5px solid rgba(0, 0, 0, 0.06); }
+body.theme-dark .ios-cell { border-bottom: 0.5px solid rgba(255, 255, 255, 0.08); }
+
+.ios-cell-label {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.ios-cell-sub {
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+body.theme-light .ios-cell-sub { color: #86868b; }
+body.theme-dark .ios-cell-sub { color: #8e8e93; }
+
+/* ==========================================================================
+   Diagnostics Health List Styles
+   ========================================================================== */
+.diagnostic-header-cell {
+  padding: 10px 16px;
+}
+
+.diagnostic-refresh-btn {
+  background: none;
+  border: none;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+body.theme-light .diagnostic-refresh-btn { color: #007aff; }
+body.theme-dark .diagnostic-refresh-btn { color: #0a84ff; }
+
+.diag-item-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+}
+
+.diag-item-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.diag-status-icon {
+  font-size: 14px;
+}
+
+.diag-file-name {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.diag-status-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+
+.diag-status-ok {
+  background: rgba(52, 199, 89, 0.15);
+  color: #34c759;
+}
+
+.diag-status-error {
+  background: rgba(255, 59, 48, 0.15);
+  color: #ff3b30;
+}
+
+/* Modal Form Inputs */
+.ios-input-field-cell {
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ios-input-field-cell:last-child {
+  border-bottom: none;
+}
+
+body.theme-light .ios-input-field-cell { border-bottom: 0.5px solid rgba(0, 0, 0, 0.06); }
+body.theme-dark .ios-input-field-cell { border-bottom: 0.5px solid rgba(255, 255, 255, 0.08); }
+
+.ios-input-label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+body.theme-light .ios-input-label { color: #86868b; }
+body.theme-dark .ios-input-label { color: #8e8e93; }
+
+.ios-bare-input {
+  width: 100%;
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-family: inherit;
+  outline: none;
+}
+
+body.theme-light .ios-bare-input {
+  background: #ffffff;
+  color: #000000;
+  border: 0.5px solid rgba(0, 0, 0, 0.2);
+}
+
+body.theme-dark .ios-bare-input {
+  background: #1c1c1e;
+  color: #ffffff;
+  border: 0.5px solid rgba(255, 255, 255, 0.2);
+}
+
+.ios-prominent-action-btn {
+  width: 100%;
+  border-radius: 12px;
+  padding: 13px;
+  border: none;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.ios-prominent-action-btn:active {
+  opacity: 0.85;
+  transform: scale(0.98);
+}
+
+body.theme-light .ios-prominent-action-btn {
+  background: #000000;
+  color: #ffffff;
+}
+
+body.theme-dark .ios-prominent-action-btn {
+  background: #ffffff;
+  color: #000000;
+}
+
+.ios-switch {
+  position: relative;
+  display: inline-block;
+  width: 48px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.ios-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.ios-switch-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #8e8e93;
+  transition: 0.25s ease;
+  border-radius: 28px;
+}
+
+.ios-switch-slider::before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 2px;
+  bottom: 2px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
+  transition: 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ios-switch input:checked + .ios-switch-slider {
+  background-color: #34c759;
+}
+
+.ios-switch input:checked + .ios-switch-slider::before {
+  transform: translateX(20px);
+}

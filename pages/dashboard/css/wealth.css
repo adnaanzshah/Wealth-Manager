@@ -1,0 +1,140 @@
+/* ==========================================================================
+   Wealth Module: Total Wealth Card
+   ========================================================================== */
+.wealth-module {
+  width: 100%;
+  padding: 6px 16px 16px 16px;
+  transition: border-color 0.25s ease;
+}
+
+body.theme-light .wealth-module {
+  border-bottom: 0.5px solid rgba(0, 0, 0, 0.06);
+}
+
+body.theme-dark .wealth-module {
+  border-bottom: 0.5px solid rgba(255, 255, 255, 0.06);
+}
+
+.wealth-card-wrapper {
+  width: 100%;
+}
+
+.wealth-card {
+  width: 100%;
+  border-radius: 20px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+body.theme-light .wealth-card {
+  background: #ffffff;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+}
+
+body.theme-dark .wealth-card {
+  background: #121214;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.4);
+}
+
+.wealth-card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+.wealth-label-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wealth-label-text {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+body.theme-light .wealth-label-text { color: #86868b; }
+body.theme-dark .wealth-label-text { color: #8e8e93; }
+
+.wealth-visibility-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.wealth-visibility-btn:active {
+  transform: scale(0.92);
+}
+
+.wealth-visibility-btn svg {
+  width: 16px;
+  height: 16px;
+}
+
+body.theme-light .wealth-visibility-btn {
+  background: #f5f5f7;
+  color: #000000;
+  border: 0.5px solid rgba(0, 0, 0, 0.12);
+}
+
+body.theme-light .wealth-visibility-btn:active { background: #e5e5ea; }
+
+body.theme-dark .wealth-visibility-btn {
+  background: #1c1c1e;
+  color: #ffffff;
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+}
+
+body.theme-dark .wealth-visibility-btn:active { background: #2c2c2e; }
+
+.wealth-value-row {
+  display: flex;
+  align-items: baseline;
+  min-height: 38px;
+}
+
+.wealth-value-display {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+body.theme-light .wealth-value-display { color: #000000; }
+body.theme-dark .wealth-value-display { color: #ffffff; }
+
+.wealth-value-masked {
+  letter-spacing: 3px;
+  font-size: 22px;
+}
+
+.wealth-status-row {
+  margin-top: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.wealth-status-text {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+body.theme-light .wealth-status-text { color: #86868b; }
+body.theme-dark .wealth-status-text { color: #8e8e93; }
