@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Wealth Manager</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="theme-dark">
+
+  <!-- Root Dynamic App Container -->
+  <div id="app" class="theme-normal">
+
+    <!-- Partition 1: Top Bar (14% Height) -->
+    <header id="header-partition" class="layout-section top-bar-partition">
+      <span class="debug-tag">[header-partition] Top Bar (14% Height)</span>
+      
+      <div class="top-bar-container">
+        <!-- Left Column: Greeting + Name -->
+        <div class="topbar-left-box">
+          <div class="greeting-slot">
+            <span class="greeting-text" id="greetingText">Good evening</span>
+          </div>
+          <div class="username-slot">
+            <h1 class="user-name-text" id="userNameDisplay">Adnaan Shah</h1>
+          </div>
+        </div>
+
+        <!-- Right Column: Controls -->
+        <div class="topbar-right-box">
+          <!-- Control 1: Theme Toggle -->
+          <div class="control-slot-item">
+            <button class="ios-circle-btn" id="themeToggleBtn" aria-label="Toggle Light/Dark Theme">
+              <!-- Injected by AppearanceManager -->
+            </button>
+          </div>
+
+          <!-- Control 2: Settings Trigger -->
+          <div class="control-slot-item">
+            <button class="ios-circle-btn" id="iosSettingsTrigger" aria-label="Open Settings">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3"></circle>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Partition 2: Total Wealth Card Partition -->
+    <section id="wealth-card-partition" class="layout-section wealth-partition">
+      <span class="debug-tag">[wealth-card-partition] Total Wealth Module</span>
+      
+      <div class="wealth-card-wrapper">
+        <div class="wealth-card">
+          <div class="wealth-card-top-row">
+            <div class="wealth-label-group">
+              <span class="wealth-label-text">Total Wealth</span>
+            </div>
+            <button class="wealth-visibility-btn" id="wealthEyeToggle" aria-label="Toggle Wealth Visibility">
+              <!-- Injected by WealthCardController -->
+            </button>
+          </div>
+
+          <div class="wealth-value-row">
+            <span class="wealth-value-display wealth-value-masked" id="wealthValueDisplay">••••••••</span>
+          </div>
+
+          <div class="wealth-status-row">
+            <span class="wealth-status-text" id="wealthStatusSubtext">Tap eye icon to view portfolio total</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Partition 3: Dynamic Workspace Canvas (Bank Accounts + Stock Holdings) -->
+    <main id="workspace-partition" class="layout-section ios-workspace">
+      <span class="debug-tag">[workspace-partition] Dynamic Workspace</span>
+
+      <!-- 1. Bank Accounts Carousel Section -->
+      <div class="portfolio-section-block">
+        <div class="section-header-row">
+          <div class="section-header-left">
+            <h2 class="section-title">Bank Accounts</h2>
+            <span class="count-pill" id="bankCountBadge">0</span>
+          </div>
+          <button class="add-action-pill-btn" id="openAddBankModalBtn" aria-label="Add Bank">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add</span>
+          </button>
+        </div>
+
+        <div id="bankListContainer" class="carousel-viewport">
+          <!-- Rendered dynamically by BankController -->
+        </div>
+
+        <div id="bankCarouselDots" class="carousel-dots-row"></div>
+      </div>
+
+      <!-- 2. Stock Portfolio Carousel Section -->
+      <div class="portfolio-section-block">
+        <div class="section-header-row">
+          <div class="section-header-left">
+            <h2 class="section-title">Stock Portfolio</h2>
+            <span class="count-pill" id="stockCountBadge">0</span>
+          </div>
+          <button class="add-action-pill-btn" id="openAddStockModalBtn" aria-label="Add Stock">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add</span>
+          </button>
+        </div>
+
+        <div id="stockListContainer" class="carousel-viewport">
+          <!-- Rendered dynamically by StockController -->
+        </div>
+
+        <div id="stockCarouselDots" class="carousel-dots-row"></div>
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- iOS Add Bank Account Sheet Modal -->
+  <div class="ios-modal-backdrop" id="addBankBackdrop">
+    <div class="ios-sheet">
+      <div class="ios-sheet-handle"></div>
+      <div class="ios-sheet-header">
+        <span class="ios-sheet-title">Add Bank Account</span>
+        <button class="ios-sheet-done" id="cancelAddBankBtn">Cancel</button>
+      </div>
+      <div class="ios-sheet-body">
+        <div class="ios-inset-group">
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="newBankNameInput">Bank Name</label>
+            <input type="text" id="newBankNameInput" class="ios-bare-input" placeholder="e.g. HDFC, SBI, Kotak, Axis" autocomplete="off" autocorrect="off">
+          </div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="newBankBalanceInput">Initial Balance (Optional)</label>
+            <input type="number" id="newBankBalanceInput" class="ios-bare-input" placeholder="Enter amount" step="any" min="0">
+          </div>
+        </div>
+
+        <button class="ios-prominent-action-btn" id="confirmAddBankBtn">Add Account</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Add Stock Holding Sheet Modal -->
+  <div class="ios-modal-backdrop" id="addStockBackdrop">
+    <div class="ios-sheet">
+      <div class="ios-sheet-handle"></div>
+      <div class="ios-sheet-header">
+        <span class="ios-sheet-title">Add Stock Holding</span>
+        <button class="ios-sheet-done" id="cancelAddStockBtn">Cancel</button>
+      </div>
+      <div class="ios-sheet-body">
+        <div class="ios-inset-group">
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="newStockNameInput">Stock Name / Ticker</label>
+            <input type="text" id="newStockNameInput" class="ios-bare-input" placeholder="e.g. RELIANCE, TCS, INFY" autocomplete="off" autocorrect="off">
+          </div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="newStockBuyingPriceInput">Buying Price per Share (₹)</label>
+            <input type="number" id="newStockBuyingPriceInput" class="ios-bare-input" placeholder="e.g. 2450.50" step="any" min="0">
+          </div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="newStockQuantityInput">Number of Shares (Quantity)</label>
+            <input type="number" id="newStockQuantityInput" class="ios-bare-input" placeholder="e.g. 15" step="any" min="0">
+          </div>
+        </div>
+
+        <button class="ios-prominent-action-btn" id="confirmAddStockBtn">Add Stock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- iOS Native Settings Sheet Modal -->
+  <div class="ios-modal-backdrop" id="settingsBackdrop">
+    <div class="ios-sheet">
+      <div class="ios-sheet-handle"></div>
+      <div class="ios-sheet-header">
+        <span class="ios-sheet-title">Settings</span>
+        <button class="ios-sheet-done" id="closeIosSheetBtn">Done</button>
+      </div>
+      <div class="ios-sheet-body">
+        <div class="ios-inset-group">
+          <div class="ios-cell">
+            <div>
+              <div class="ios-cell-label" id="sheetUserName">Adnaan Shah</div>
+              <div class="ios-cell-sub" id="sheetUserEmail">adnaanzshah@gmail.com</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Preferences Group: Bank Logo Icon Style Setting -->
+        <div class="ios-inset-group">
+          <div class="ios-cell">
+            <div>
+              <div class="ios-cell-label">Official Bank Logos</div>
+              <div class="ios-cell-sub">Show official brand logos instead of letter badges</div>
+            </div>
+            <label class="ios-switch">
+              <input type="checkbox" id="iosBankLogosToggle">
+              <span class="ios-switch-slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Developer Instrumentation -->
+        <div class="ios-inset-group" id="devSettingsGroup">
+          <div class="ios-cell">
+            <div>
+              <div class="ios-cell-label">Developer Overlay</div>
+              <div class="ios-cell-sub">Show diagnostic partition colors</div>
+            </div>
+            <label class="ios-switch">
+              <input type="checkbox" id="iosDebugToggle">
+              <span class="ios-switch-slider"></span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
