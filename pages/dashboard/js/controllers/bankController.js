@@ -6,6 +6,7 @@ export class BankController {
     this.settingsManager = settingsManager;
     this.onDataChanged = onDataChanged;
     this.activeEditId = null;
+    this.expandedBankId = null;
 
     this.container = document.getElementById('bankListContainer');
     this.dotsContainer = document.getElementById('bankCarouselDots');
@@ -77,17 +78,19 @@ export class BankController {
   handleAddSubmit() {
     const nameInput = document.getElementById('newBankNameInput');
     const balanceInput = document.getElementById('newBankBalanceInput');
+    const typeSelect = document.getElementById('newBankAccountTypeSelect');
 
     const name = nameInput ? nameInput.value.trim() : '';
     const rawBalance = balanceInput ? balanceInput.value.trim() : '';
     const balanceVal = rawBalance !== '' ? parseFloat(rawBalance) : null;
+    const accountType = typeSelect ? typeSelect.value : 'Savings';
 
     if (!name) {
       alert('Please enter a bank name.');
       return;
     }
 
-    const res = this.bankStorage.addBank(name, balanceVal);
+    const res = this.bankStorage.addBank(name, balanceVal, accountType);
     if (!res.success) {
       alert(res.error);
       return;
@@ -100,6 +103,11 @@ export class BankController {
 
   toggleBankEye(id) {
     this.bankStorage.toggleBankVisibility(id);
+    this.render();
+  }
+
+  toggleBankExpansion(id) {
+    this.expandedBankId = this.expandedBankId === id ? null : id;
     this.render();
   }
 
@@ -137,7 +145,7 @@ export class BankController {
     if (cards.length <= 1) return;
 
     const scrollLeft = this.container.scrollLeft;
-    const cardWidth = cards[0].offsetWidth + 12;
+    const cardWidth = cards[0].offsetWidth + 14;
     const activeIndex = Math.round(scrollLeft / cardWidth);
 
     const dots = this.dotsContainer.querySelectorAll('.carousel-dot');
@@ -189,6 +197,7 @@ export class BankController {
 
       const brandAsset = BankBrandHelper.getBankAsset(bank.name, useOfficialLogos);
       const isBankRevealed = Boolean(bank.isRevealed);
+      const isExpanded = this.expandedBankId === bank.id;
 
       let balanceDisplay = '';
       if (!isBankRevealed) {
@@ -224,21 +233,42 @@ export class BankController {
           </div>
         `;
       } else {
+        const inspectionHtml = isExpanded ? `
+          <div class="stock-inspection-panel">
+            <div class="inspection-row">
+              <span class="inspection-key">Account Type</span>
+              <span class="inspection-val"><strong>${bank.accountType || 'Savings Account'}</strong></span>
+            </div>
+            <div class="inspection-row">
+              <span class="inspection-key">Baseline Balance</span>
+              <span class="inspection-val">₹${(bank.initialBalance || 0).toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>
+            </div>
+            <div class="inspection-row">
+              <span class="inspection-key">Last Balance Update</span>
+              <span class="inspection-val">${bank.lastUpdatedDate || 'Today'}</span>
+            </div>
+          </div>
+        ` : '';
+
         balanceSectionHtml = `
           <div class="card-body-metrics-row">
-            <span class="meta-label-dim">Available Balance</span>
+            <span class="meta-label-dim">Available Liquid Balance</span>
             ${balanceDisplay}
+            ${inspectionHtml}
           </div>
         `;
       }
 
       card.innerHTML = `
         <div class="card-top-header">
-          <div class="card-brand-group">
+          <div class="card-brand-group" id="bankHeaderClick_${bank.id}" style="cursor: pointer;">
             <div class="brand-badge-box">
               ${brandAsset.html}
             </div>
-            <span class="card-brand-title">${bank.name}</span>
+            <div>
+              <span class="card-brand-title">${bank.name}</span>
+              <span class="card-inspect-subtext">${isExpanded ? '▲ Hide status' : '▼ Tap for details'}</span>
+            </div>
           </div>
 
           <div class="card-header-actions">
@@ -258,6 +288,13 @@ export class BankController {
       `;
 
       this.container.appendChild(card);
+
+      const headerClick = card.querySelector(`#bankHeaderClick_${bank.id}`);
+      if (headerClick) {
+        headerClick.addEventListener('click', () => {
+          this.toggleBankExpansion(bank.id);
+        });
+      }
 
       const eyeBtn = card.querySelector(`#btnEye_${bank.id}`);
       if (eyeBtn) {

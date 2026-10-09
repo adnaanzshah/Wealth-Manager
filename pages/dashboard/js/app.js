@@ -1,10 +1,13 @@
 /**
- * Main Application Orchestrator (ES6 Module Entrypoint)
+ * Main Application Orchestrator - v1.6
+ * Connects Bank Storage, Stock Storage, Physical Cash Wallet Storage,
+ * Single-Corner Horizon Wealth Calculations, and Live Market Probe Engine.
  */
 import { DEV_MODE_ENABLED, DEFAULT_DEBUG_STATUS, DEFAULT_APPEARANCE, FeatureFlags } from './config.js';
 import { UserStorageManager } from './storage/userStorage.js';
 import { BankStorageManager } from './storage/bankStorage.js';
 import { StockStorageManager } from './storage/stockStorage.js';
+import { WalletStorageManager } from './storage/walletStorage.js';
 import { SettingsManager } from './storage/settingsStorage.js';
 import { SQLiteLedgerService } from './storage/sqliteLedgerService.js';
 import { MarketProbeService } from './services/marketProbeService.js';
@@ -15,6 +18,7 @@ import { HeaderController } from './controllers/headerController.js';
 import { WealthCardController } from './controllers/wealthController.js';
 import { BankController } from './controllers/bankController.js';
 import { StockController } from './controllers/stockController.js';
+import { WalletController } from './controllers/walletController.js';
 import { AnalyticsController } from './controllers/analyticsController.js';
 import { SettingsSheetController } from './controllers/settingsController.js';
 
@@ -29,21 +33,22 @@ class App {
     // Data models
     this.bankStorage = new BankStorageManager();
     this.stockStorage = new StockStorageManager();
+    this.walletStorage = new WalletStorageManager();
 
     // Relational SQLite/IndexedDB Ledger
     this.sqliteLedger = new SQLiteLedgerService(this.bankStorage, this.stockStorage);
 
-    // Wealth Calculation Engine
-    this.wealthManager = new WealthManager(this.bankStorage, this.stockStorage);
+    // Wealth Net Worth Engine (Takes Banks + Stocks + Wallet + SQLite)
+    this.wealthManager = new WealthManager(this.bankStorage, this.stockStorage, this.sqliteLedger, this.walletStorage);
 
     // Live Stock Fetching Engine
     this.marketProbeService = new MarketProbeService(
       this.stockStorage,
       this.sqliteLedger,
-      () => {
-        if (this.wealthController) this.wealthController.render();
+      async () => {
+        if (this.wealthController) await this.wealthController.render();
         if (this.stockController) this.stockController.render();
-        if (this.analyticsController) this.analyticsController.render();
+        if (this.analyticsController) await this.analyticsController.render();
       }
     );
 
@@ -53,6 +58,7 @@ class App {
     this.wealthController = null;
     this.bankController = null;
     this.stockController = null;
+    this.walletController = null;
     this.analyticsController = null;
   }
 
@@ -63,7 +69,7 @@ class App {
       return;
     }
 
-    // 1. Settings Controller (Holds Developer Tools & Reset Stats)
+    // 1. Settings Controller
     try {
       const user = this.userStorage.getUser();
       this.settingsController = new SettingsSheetController(
@@ -75,7 +81,7 @@ class App {
         this.marketProbeService,
         async () => {
           if (this.analyticsController) await this.analyticsController.render();
-          if (this.wealthController) this.wealthController.render();
+          if (this.wealthController) await this.wealthController.render();
         }
       );
       this.settingsController.init();
@@ -109,7 +115,7 @@ class App {
       console.error('[App] HeaderController error:', err);
     }
 
-    // 4. Wealth Controller
+    // 4. Wealth Controller (Current Net Worth, Cost Basis & Single Corner Horizon Button)
     try {
       this.wealthController = new WealthCardController(this.wealthManager);
       this.wealthController.init();
@@ -118,7 +124,7 @@ class App {
     }
 
     const onPortfolioDataChanged = async () => {
-      if (this.wealthController) this.wealthController.render();
+      if (this.wealthController) await this.wealthController.render();
       if (this.analyticsController) await this.analyticsController.render();
       await this.sqliteLedger.recordDailySnapshot('end');
     };
@@ -148,7 +154,18 @@ class App {
       console.error('[App] StockController error:', err);
     }
 
-    // 7. Financial Analytics Controller
+    // 7. Physical Cash Wallet Controller
+    try {
+      this.walletController = new WalletController(
+        this.walletStorage,
+        onPortfolioDataChanged
+      );
+      this.walletController.init();
+    } catch (err) {
+      console.error('[App] WalletController error:', err);
+    }
+
+    // 8. Financial Analytics Controller
     try {
       this.analyticsController = new AnalyticsController(
         this.sqliteLedger,
@@ -160,7 +177,7 @@ class App {
       console.error('[App] AnalyticsController error:', err);
     }
 
-    // 8. Live Stock Market Probe
+    // 9. Live Stock Market Probe
     try {
       await this.marketProbeService.init();
     } catch (err) {

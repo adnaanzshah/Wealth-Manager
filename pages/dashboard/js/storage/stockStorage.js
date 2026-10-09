@@ -1,7 +1,8 @@
 /**
- * Stock Portfolio Storage
- * Stores stocks with both Total Gain/Loss and Day (1D) calculations.
+ * Stock Portfolio Storage - v1.6
+ * Supports optional Order Date (Purchase Date) and holding durations.
  */
+
 export class StockStorageManager {
   constructor() {
     this.storageKey = 'wealth_stock_holdings';
@@ -21,7 +22,7 @@ export class StockStorageManager {
     localStorage.setItem(this.storageKey, JSON.stringify(stocks));
   }
 
-  addStock(name, buyingPrice, quantity, exchangeSymbol = '') {
+  addStock(name, buyingPrice, quantity, exchangeSymbol = '', orderDate = '') {
     const stocks = this.getStocks();
     const cleanName = name.trim().toUpperCase();
 
@@ -37,6 +38,7 @@ export class StockStorageManager {
     if (isNaN(qty) || qty <= 0) return { success: false, error: 'Please enter a valid number of shares.' };
 
     const symbol = exchangeSymbol.trim().toUpperCase() || (cleanName.includes('.') ? cleanName : `${cleanName}.NS`);
+    const dateFormatted = orderDate ? orderDate.trim() : new Date().toISOString().split('T')[0];
 
     const newStock = {
       id: 'stock_' + Date.now(),
@@ -44,6 +46,7 @@ export class StockStorageManager {
       exchangeSymbol: symbol,
       buyingPrice: price,
       originalBuyingPrice: price,
+      orderDate: dateFormatted,
       ltp: null,
       dayChange: 0,
       dayChangePercent: 0,
@@ -59,7 +62,7 @@ export class StockStorageManager {
     return { success: true, stock: newStock };
   }
 
-  updateStock(id, newBuyingPrice, newQuantity, newSymbol = null) {
+  updateStock(id, newBuyingPrice, newQuantity, newSymbol = null, newOrderDate = null) {
     const stocks = this.getStocks();
     const target = stocks.find(s => s.id === id);
     if (!target) return false;
@@ -70,6 +73,7 @@ export class StockStorageManager {
     if (!isNaN(price) && price > 0) target.buyingPrice = price;
     if (!isNaN(qty) && qty > 0) target.quantity = qty;
     if (newSymbol) target.exchangeSymbol = newSymbol.trim().toUpperCase();
+    if (newOrderDate !== null) target.orderDate = newOrderDate.trim();
 
     target.updatedAt = Date.now();
     this.saveStocks(stocks);

@@ -53,7 +53,7 @@
             <button class="ios-circle-btn" id="iosSettingsTrigger" aria-label="Open Settings" style="cursor: pointer; z-index: 100;">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
-                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
               </svg>
             </button>
           </div>
@@ -61,30 +61,48 @@
       </div>
     </header>
 
-    <!-- 2. Total Wealth Card Module -->
+    <!-- 2. Total Wealth Card Module (Single Corner Horizon Switcher + Cost Basis Matrix) -->
     <section id="wealth-card-partition" class="layout-section wealth-module">
       <span class="debug-tag">[wealth-card-partition] Total Wealth Module</span>
       
       <div class="wealth-card-wrapper">
         <div class="wealth-card">
+          <!-- Card Header Line -->
           <div class="wealth-card-top-row">
             <div class="wealth-label-group">
-              <span class="wealth-label-text">Total Wealth</span>
+              <span class="wealth-label-text">Current Net Worth</span>
             </div>
-            <button class="wealth-visibility-btn" id="wealthEyeToggle" aria-label="Toggle Wealth Visibility">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
-                <circle cx="12" cy="12" r="3"></circle>
-              </svg>
-            </button>
+            
+            <div class="wealth-top-actions">
+              <!-- Single Corner Horizon Button (Toggles: Today -> This Month -> This Year -> All-Time) -->
+              <button class="wealth-corner-horizon-toggle wealth-horizon-btn" data-horizon="all" id="cornerHorizonToggleBtn">
+                All-Time
+              </button>
+
+              <button class="wealth-visibility-btn" id="wealthEyeToggle" aria-label="Toggle Wealth Visibility">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
           </div>
 
+          <!-- Primary Metric: Total Net Worth -->
           <div class="wealth-value-row">
             <span class="wealth-value-display wealth-value-masked" id="wealthValueDisplay">••••••••</span>
           </div>
 
-          <div class="wealth-status-row">
-            <span class="wealth-status-text" id="wealthStatusSubtext">Tap eye icon to view portfolio total</span>
+          <!-- Position Matrix: Invested Capital (Cost Basis) + Net Growth / Loss -->
+          <div class="wealth-positions-matrix">
+            <div class="wealth-matrix-item">
+              <span class="wealth-matrix-label">Invested Capital</span>
+              <span class="wealth-matrix-value" id="wealthInvestedDisplay">••••••••</span>
+            </div>
+            <div class="wealth-matrix-item">
+              <span class="wealth-matrix-label">Net Growth</span>
+              <span class="wealth-growth-pill neutral" id="wealthGrowthDisplay">••••••••</span>
+            </div>
           </div>
         </div>
       </div>
@@ -112,6 +130,29 @@
 
         <div id="bankListContainer" class="carousel-viewport"></div>
         <div id="bankCarouselDots" class="carousel-dots-row"></div>
+      </section>
+
+      <!-- Physical Cash Wallet & Cash Flow Module -->
+      <section class="wallet-card-block">
+        <div class="wallet-card">
+          <div class="wallet-header-row">
+            <span class="wallet-title">Cash Wallet</span>
+            <button class="add-action-pill-btn" id="openAddCashModalBtn" aria-label="Add Cash Flow">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"></line>
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+              </svg>
+              <span>Cash Flow</span>
+            </button>
+          </div>
+
+          <div class="wallet-balance-row">
+            <span class="meta-label-dim">Available Physical Cash</span>
+            <span class="wallet-balance-val" id="walletBalanceDisplay">₹0.00</span>
+          </div>
+
+          <div class="wallet-tx-list" id="walletTxList"></div>
+        </div>
       </section>
 
       <!-- Stock Portfolio Module -->
@@ -221,6 +262,14 @@
             <input type="text" id="newBankNameInput" class="ios-bare-input" placeholder="e.g. HDFC, SBI, Kotak, Axis" autocomplete="off">
           </div>
           <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="newBankAccountTypeSelect">Account Type</label>
+            <select id="newBankAccountTypeSelect" class="ios-bare-input" style="appearance:auto;">
+              <option value="Savings Account">Savings Account</option>
+              <option value="Salary Account">Salary Account</option>
+              <option value="Current Account">Current Account</option>
+            </select>
+          </div>
+          <div class="ios-input-field-cell">
             <label class="ios-input-label" for="newBankBalanceInput">Initial Balance (Optional)</label>
             <input type="number" id="newBankBalanceInput" class="ios-bare-input" placeholder="Enter amount" step="any" min="0">
           </div>
@@ -230,7 +279,38 @@
     </div>
   </div>
 
-  <!-- 2. Add Stock Modal -->
+  <!-- 2. Cash Flow / Wallet Modal -->
+  <div class="ios-modal-backdrop" id="cashTxBackdrop">
+    <div class="ios-sheet">
+      <div class="ios-sheet-handle"></div>
+      <div class="ios-sheet-header">
+        <span class="ios-sheet-title">Record Cash Flow</span>
+        <button class="ios-sheet-done" id="cancelCashTxBtn">Cancel</button>
+      </div>
+      <div class="ios-sheet-body">
+        <div class="ios-inset-group">
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="cashTxTypeSelect">Flow Type</label>
+            <select id="cashTxTypeSelect" class="ios-bare-input" style="appearance:auto;">
+              <option value="inflow">Inflow (Cash Added / Received)</option>
+              <option value="outflow">Outflow (Cash Spent / Paid)</option>
+            </select>
+          </div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="cashTxAmountInput">Amount (₹)</label>
+            <input type="number" id="cashTxAmountInput" class="ios-bare-input" placeholder="e.g. 500" step="any" min="0">
+          </div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="cashTxNoteInput">Note (Optional)</label>
+            <input type="text" id="cashTxNoteInput" class="ios-bare-input" placeholder="e.g. ATM Withdrawal, Groceries">
+          </div>
+        </div>
+        <button class="ios-prominent-action-btn" id="confirmCashTxBtn">Save Cash Record</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. Add Stock Modal -->
   <div class="ios-modal-backdrop" id="addStockBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -256,13 +336,17 @@
             <label class="ios-input-label" for="newStockQuantityInput">Number of Shares (Quantity)</label>
             <input type="number" id="newStockQuantityInput" class="ios-bare-input" placeholder="e.g. 100" step="any" min="0">
           </div>
+          <div class="ios-input-field-cell">
+            <label class="ios-input-label" for="newStockOrderDateInput">Order / Purchase Date (Optional)</label>
+            <input type="date" id="newStockOrderDateInput" class="ios-bare-input">
+          </div>
         </div>
         <button class="ios-prominent-action-btn" id="confirmAddStockBtn">Add Stock</button>
       </div>
     </div>
   </div>
 
-  <!-- 3. Ticker Verification Popup -->
+  <!-- 4. Ticker Verification Popup -->
   <div class="ios-modal-backdrop" id="tickerConfirmBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -298,7 +382,7 @@
     </div>
   </div>
 
-  <!-- 4. Primary Settings Sheet -->
+  <!-- 5. Primary Settings Sheet -->
   <div class="ios-modal-backdrop" id="settingsBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -329,7 +413,7 @@
           </div>
         </div>
 
-        <!-- Master Developer Tools Entry Point -->
+        <!-- Developer Tools & Diagnostics -->
         <div class="ios-inset-group">
           <button class="ios-cell ios-nav-row-btn" id="openDevToolsBtn" type="button">
             <div>
@@ -362,6 +446,7 @@
           </button>
         </div>
 
+        <!-- Diagnostics Color Overlay -->
         <div class="ios-inset-group" id="devSettingsGroup">
           <div class="ios-cell">
             <div>
@@ -378,7 +463,7 @@
     </div>
   </div>
 
-  <!-- 5. Unified Developer Tools & Diagnostics Sheet -->
+  <!-- 6. Developer Tools & Diagnostics Sheet -->
   <div class="ios-modal-backdrop" id="developerToolsBackdrop">
     <div class="ios-sheet diagnostics-sheet">
       <div class="ios-sheet-handle"></div>
@@ -389,7 +474,6 @@
       </div>
       <div class="ios-sheet-body">
         
-        <!-- Live Stock Checker Tool -->
         <div class="ios-inset-group">
           <div class="diag-group-header">Live Stock Checker</div>
           <div class="ios-input-field-cell">
@@ -406,7 +490,6 @@
           </div>
         </div>
 
-        <!-- System & File Integrity Checker -->
         <div class="diag-group-header" style="margin-top:12px;">System File Checker</div>
         <div id="devFileDiagnosticsList"></div>
 
@@ -414,7 +497,7 @@
     </div>
   </div>
 
-  <!-- 6. Reset Historical Data Modal Sheet -->
+  <!-- 7. Reset Historical Data Modal Sheet -->
   <div class="ios-modal-backdrop" id="resetStatsBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -448,7 +531,7 @@
     </div>
   </div>
 
-  <!-- 7. Ticker Database Management Sub-Sheet -->
+  <!-- 8. Ticker Database Management Sub-Sheet -->
   <div class="ios-modal-backdrop" id="tickerDbBackdrop">
     <div class="ios-sheet">
       <div class="ios-sheet-handle"></div>
@@ -479,7 +562,6 @@
   <!-- FAIL-SAFE DIAGNOSTICS & SYSTEM ENGINE SCRIPT -->
   <script>
     (function() {
-      // Diagnostic File Registry categorized by architectural layers
       var diagnosticRegistry = {
         "Core & Entrypoint": [
           { name: "app.js", path: "./js/app.js" },
@@ -490,6 +572,7 @@
           { name: "userStorage.js", path: "./js/storage/userStorage.js" },
           { name: "bankStorage.js", path: "./js/storage/bankStorage.js" },
           { name: "stockStorage.js", path: "./js/storage/stockStorage.js" },
+          { name: "walletStorage.js", path: "./js/storage/walletStorage.js" },
           { name: "settingsStorage.js", path: "./js/storage/settingsStorage.js" },
           { name: "sqliteLedgerService.js", path: "./js/storage/sqliteLedgerService.js" }
         ],
@@ -506,6 +589,7 @@
           { name: "wealthController.js", path: "./js/controllers/wealthController.js" },
           { name: "bankController.js", path: "./js/controllers/bankController.js" },
           { name: "stockController.js", path: "./js/controllers/stockController.js" },
+          { name: "walletController.js", path: "./js/controllers/walletController.js" },
           { name: "analyticsController.js", path: "./js/controllers/analyticsController.js" },
           { name: "settingsController.js", path: "./js/controllers/settingsController.js" }
         ],
@@ -521,20 +605,15 @@
         ]
       };
 
-      // Accurate file status check using HTTP response
       function testFile(item) {
         return fetch(item.path, { method: 'HEAD' })
           .then(function(res) {
             return { name: item.name, ok: res.ok, status: res.ok ? "OK" : "404" };
           })
-          .catch(function(err) {
+          .catch(function() {
             return fetch(item.path)
-              .then(function(res) {
-                return { name: item.name, ok: res.ok, status: res.ok ? "OK" : "404" };
-              })
-              .catch(function() {
-                return { name: item.name, ok: false, status: "ERR" };
-              });
+              .then(function(res) { return { name: item.name, ok: res.ok, status: res.ok ? "OK" : "404" }; })
+              .catch(function() { return { name: item.name, ok: false, status: "ERR" }; });
           });
       }
 
@@ -582,7 +661,6 @@
         });
       }
 
-      // Live stock quote checker with multi-proxy fallback
       async function executeStockCheck() {
         var input = document.getElementById('testStockTickerInput');
         var output = document.getElementById('testStockOutputBox');
@@ -649,6 +727,26 @@
         var closeDevBtn = document.getElementById('closeDevToolsBtn');
         var rescanBtn = document.getElementById('refreshFileDiagnosticsBtn');
         var checkStockBtn = document.getElementById('executeStockCheckBtn');
+
+        // Single Corner Button Click Listener: Cycles 'today' -> 'month' -> 'year' -> 'all'
+        var cornerToggleBtn = document.getElementById('cornerHorizonToggleBtn');
+        if (cornerToggleBtn) {
+          cornerToggleBtn.addEventListener('click', function() {
+            var cycle = ['today', 'month', 'year', 'all'];
+            var current = localStorage.getItem('wealth_horizon_timeframe') || 'all';
+            var next = cycle[(cycle.indexOf(current) + 1) % cycle.length];
+            localStorage.setItem('wealth_horizon_timeframe', next);
+
+            var displayNames = {
+              'today': 'Today',
+              'month': 'This Month',
+              'year': 'This Year',
+              'all': 'All-Time'
+            };
+            cornerToggleBtn.innerText = displayNames[next];
+            cornerToggleBtn.setAttribute('data-horizon', next);
+          });
+        }
 
         if (openDevBtn && devBackdrop && settingsBackdrop) {
           openDevBtn.addEventListener('click', function() {

@@ -1,3 +1,9 @@
+/**
+ * Total Wealth Card Controller
+ * Controls eye mask toggle, interactive multi-horizon switcher (Today, This Month, This Year, All-Time),
+ * and renders Invested Capital & Portfolio Growth / Loss metrics.
+ */
+
 export class WealthCardController {
   constructor(wealthManager) {
     this.wealthManager = wealthManager;
@@ -26,33 +32,60 @@ export class WealthCardController {
   init() {
     const eyeBtn = document.getElementById('wealthEyeToggle');
     if (eyeBtn) {
-      eyeBtn.addEventListener('click', () => {
+      eyeBtn.addEventListener('click', async () => {
         this.wealthManager.toggleVisibility();
-        this.render();
+        await this.render();
       });
     }
+
+    // Bind Horizon Switcher Toggles
+    const horizonButtons = document.querySelectorAll('.wealth-horizon-btn');
+    horizonButtons.forEach(btn => {
+      btn.addEventListener('click', async (e) => {
+        const horizon = e.currentTarget.dataset.horizon;
+        this.wealthManager.setTimeframe(horizon);
+        this.updateActiveHorizonButton();
+        await this.render();
+      });
+    });
+
+    this.updateActiveHorizonButton();
     this.render();
   }
 
-  render() {
+  updateActiveHorizonButton() {
+    const active = this.wealthManager.getTimeframe();
+    const horizonButtons = document.querySelectorAll('.wealth-horizon-btn');
+    horizonButtons.forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.horizon === active);
+    });
+  }
+
+  async render() {
     const eyeBtn = document.getElementById('wealthEyeToggle');
-    const valueEl = document.getElementById('wealthValueDisplay');
-    const statusEl = document.getElementById('wealthStatusSubtext');
+    const netWorthEl = document.getElementById('wealthValueDisplay');
+    const investedEl = document.getElementById('wealthInvestedDisplay');
+    const growthEl = document.getElementById('wealthGrowthDisplay');
 
     const isRevealed = this.wealthManager.getIsRevealed();
-    const displayData = this.wealthManager.getFormattedDisplay();
+    const data = await this.wealthManager.getFormattedDisplay();
 
     if (eyeBtn) eyeBtn.innerHTML = this.getEyeIconSvg(isRevealed);
-    if (valueEl) {
-      valueEl.innerText = displayData.valueText;
-      if (displayData.isMasked) {
-        valueEl.classList.add('wealth-value-masked');
-      } else {
-        valueEl.classList.remove('wealth-value-masked');
-      }
+
+    if (netWorthEl) {
+      netWorthEl.innerText = data.netWorthText;
+      netWorthEl.classList.toggle('wealth-value-masked', data.isMasked);
     }
-    if (statusEl) {
-      statusEl.innerText = displayData.statusSubtext;
+
+    if (investedEl) {
+      investedEl.innerText = data.investedCapitalText;
+      investedEl.classList.toggle('wealth-value-masked', data.isMasked);
+    }
+
+    if (growthEl) {
+      growthEl.innerText = data.growthText;
+      growthEl.className = `wealth-growth-pill ${data.growthStatus}`;
+      growthEl.classList.toggle('wealth-value-masked', data.isMasked);
     }
   }
 }

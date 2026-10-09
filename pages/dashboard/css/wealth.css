@@ -1,9 +1,10 @@
 /* ==========================================================================
-   Wealth Module: Apple Liquid Glass Total Wealth Card
+   Wealth Module: Liquid Glass Total Wealth & Corner Horizon Switcher
    ========================================================================== */
 .wealth-module {
   width: 100%;
-  padding: 8px 20px 16px 20px;
+  padding: 10px 18px 18px 18px;
+  transition: border-color 0.3s ease;
 }
 
 .wealth-card-wrapper {
@@ -13,7 +14,7 @@
 .wealth-card {
   width: 100%;
   border-radius: var(--radius-card);
-  padding: 22px 24px;
+  padding: 22px 22px 20px 22px;
   display: flex;
   flex-direction: column;
   position: relative;
@@ -23,10 +24,9 @@
   -webkit-backdrop-filter: blur(48px) saturate(210%);
   border: 0.5px solid var(--glass-stroke-hairline);
   box-shadow: var(--glass-shadow);
-  transition: transform 0.25s var(--ios-spring-snappy);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* Liquid glass optical reflection cap */
 .wealth-card::before {
   content: "";
   position: absolute;
@@ -35,7 +35,7 @@
   right: 0;
   height: 50%;
   background: linear-gradient(180deg, var(--glass-stroke-rim) 0%, transparent 100%);
-  opacity: 0.55;
+  opacity: 0.45;
   pointer-events: none;
 }
 
@@ -44,7 +44,7 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  margin-bottom: 8px;
+  margin-bottom: 12px;
   position: relative;
   z-index: 2;
 }
@@ -52,15 +52,42 @@
 .wealth-label-group {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .wealth-label-text {
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--canvas-subtext);
+}
+
+.wealth-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Single Interactive Corner Button Toggling Between All 4 Horizons */
+.wealth-corner-horizon-toggle {
+  background: var(--control-glass-bg);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 0.5px solid var(--control-glass-stroke);
+  box-shadow: var(--control-glass-shadow);
+  color: var(--canvas-text);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: var(--radius-button);
+  cursor: pointer;
+  transition: transform 0.18s var(--ios-spring-snappy), background-color 0.2s ease;
+  user-select: none;
+}
+
+.wealth-corner-horizon-toggle:active {
+  transform: scale(0.92);
 }
 
 .wealth-visibility-btn {
@@ -85,20 +112,22 @@
 }
 
 .wealth-visibility-btn svg {
-  width: 18px;
-  height: 18px;
+  width: 17px;
+  height: 17px;
 }
 
+/* Current Net Worth */
 .wealth-value-row {
   display: flex;
-  align-items: baseline;
-  min-height: 42px;
+  flex-direction: column;
+  min-height: 44px;
   position: relative;
   z-index: 2;
+  margin-bottom: 14px;
 }
 
 .wealth-value-display {
-  font-size: 34px;
+  font-size: 32px;
   font-weight: 800;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
@@ -107,22 +136,166 @@
 }
 
 .wealth-value-masked {
-  letter-spacing: 5px;
-  font-size: 26px;
+  letter-spacing: 4px;
+  font-size: 22px;
 }
 
-.wealth-status-row {
-  margin-top: 6px;
-  display: flex;
-  align-items: center;
-  gap: 6px;
+/* Matrix: Cost Basis + Growth */
+.wealth-positions-matrix {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--inset-glass-bg);
+  border: 0.5px solid var(--inset-glass-stroke);
   position: relative;
   z-index: 2;
 }
 
-.wealth-status-text {
-  font-size: 12px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+.wealth-matrix-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.wealth-matrix-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
   color: var(--canvas-subtext);
 }
+
+.wealth-matrix-value {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--canvas-text);
+}
+
+.wealth-growth-pill {
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.wealth-growth-pill.positive {
+  color: #34c759;
+}
+
+.wealth-growth-pill.negative {
+  color: #ff3b30;
+}
+
+.wealth-growth-pill.neutral {
+  color: var(--canvas-subtext);
+}
+
+/* Cash Flow Ledger Card Section */
+.wallet-card-block {
+  padding: 0 18px;
+  margin-bottom: 22px;
+}
+
+.wallet-card {
+  width: 100%;
+  border-radius: var(--radius-card);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  background: var(--glass-surface-bg);
+  backdrop-filter: blur(48px) saturate(210%);
+  -webkit-backdrop-filter: blur(48px) saturate(210%);
+  border: 0.5px solid var(--glass-stroke-hairline);
+  box-shadow: var(--glass-shadow);
+}
+
+.wallet-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, var(--glass-stroke-rim) 0%, transparent 100%);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.wallet-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+  margin-bottom: 8px;
+}
+
+.wallet-title {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--canvas-text);
+}
+
+.wallet-balance-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 2;
+}
+
+.wallet-balance-val {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--canvas-text);
+}
+
+.wallet-tx-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border-top: 0.5px solid var(--inset-glass-stroke);
+  padding-top: 10px;
+  position: relative;
+  z-index: 2;
+}
+
+.wallet-tx-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+}
+
+.wallet-tx-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.wallet-tx-note {
+  font-weight: 600;
+  color: var(--canvas-text);
+}
+
+.wallet-tx-date {
+  font-size: 10.5px;
+  color: var(--canvas-subtext);
+}
+
+.wallet-tx-amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tx-inflow { color: #34c759; }
+.tx-outflow { color: #ff3b30; }

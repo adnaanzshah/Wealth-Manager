@@ -8,7 +8,7 @@ export class StockController {
     this.onDataChanged = onDataChanged;
 
     this.activeEditId = null;
-    this.expandedCardId = null; // Click-to-inspect card toggle
+    this.expandedCardId = null;
 
     this.container = document.getElementById('stockListContainer');
     this.dotsContainer = document.getElementById('stockCarouselDots');
@@ -69,9 +69,9 @@ export class StockController {
     if (approveBtn) {
       approveBtn.addEventListener('click', async () => {
         if (!this.pendingStockPayload) return;
-        const { name, symbol, price, qty } = this.pendingStockPayload;
+        const { name, symbol, price, qty, orderDate } = this.pendingStockPayload;
         if (this.sqliteLedger) await this.sqliteLedger.saveTickerMapping(name, symbol);
-        await this.finalizeStockAddition(name, symbol, price, qty);
+        await this.finalizeStockAddition(name, symbol, price, qty, orderDate);
       });
     }
 
@@ -83,9 +83,9 @@ export class StockController {
 
         if (corrected) {
           const finalSymbol = corrected.includes('.') ? corrected : `${corrected}.NS`;
-          const { name, price, qty } = this.pendingStockPayload;
+          const { name, price, qty, orderDate } = this.pendingStockPayload;
           if (this.sqliteLedger) await this.sqliteLedger.saveTickerMapping(name, finalSymbol);
-          await this.finalizeStockAddition(name, finalSymbol, price, qty);
+          await this.finalizeStockAddition(name, finalSymbol, price, qty, orderDate);
         } else {
           this.closeConfirmModal();
         }
@@ -98,11 +98,13 @@ export class StockController {
     const symbolInput = document.getElementById('newStockSymbolInput');
     const priceInput = document.getElementById('newStockBuyingPriceInput');
     const qtyInput = document.getElementById('newStockQuantityInput');
+    const dateInput = document.getElementById('newStockOrderDateInput');
 
     if (nameInput) nameInput.value = '';
     if (symbolInput) symbolInput.value = '';
     if (priceInput) priceInput.value = '';
     if (qtyInput) qtyInput.value = '';
+    if (dateInput) dateInput.value = new Date().toISOString().split('T')[0];
 
     if (this.modalBackdrop) this.modalBackdrop.classList.add('open');
     if (nameInput) nameInput.focus();
@@ -122,11 +124,13 @@ export class StockController {
     const symbolInput = document.getElementById('newStockSymbolInput');
     const priceInput = document.getElementById('newStockBuyingPriceInput');
     const qtyInput = document.getElementById('newStockQuantityInput');
+    const dateInput = document.getElementById('newStockOrderDateInput');
 
     const name = nameInput ? nameInput.value.trim() : '';
     const explicitSymbol = symbolInput ? symbolInput.value.trim() : '';
     const price = priceInput ? parseFloat(priceInput.value.trim()) : 0;
     const qty = qtyInput ? parseFloat(qtyInput.value.trim()) : 0;
+    const orderDate = dateInput ? dateInput.value.trim() : '';
 
     if (!name) {
       alert('Please enter a stock name or ticker.');
@@ -144,12 +148,12 @@ export class StockController {
     const resolution = await this.marketProbeService.resolveTicker(name, explicitSymbol);
 
     if (explicitSymbol || name.includes('.')) {
-      await this.finalizeStockAddition(name, resolution.exchangeSymbol, price, qty);
+      await this.finalizeStockAddition(name, resolution.exchangeSymbol, price, qty, orderDate);
       this.closeAddModal();
       return;
     }
 
-    this.pendingStockPayload = { name, symbol: resolution.exchangeSymbol, price, qty };
+    this.pendingStockPayload = { name, symbol: resolution.exchangeSymbol, price, qty, orderDate };
     this.closeAddModal();
     this.openConfirmModal(name, resolution.exchangeSymbol);
   }
@@ -166,8 +170,9 @@ export class StockController {
     if (this.confirmModalBackdrop) this.confirmModalBackdrop.classList.add('open');
   }
 
-  async finalizeStockAddition(name, symbol, price, qty) {
-    const res = this.stockStorage.addStock(name, price, qty, symbol);
+  async finalizeStockAddition(name, symbol, price, qty, orderDate) {
+    const cleanSym = symbol.trim().toUpperCase().replace(/\s+/g, '');
+    const res = this.stockStorage.addStock(name, price, qty, cleanSym, orderDate);
     if (!res.success) {
       alert(res.error);
       return;
@@ -176,7 +181,7 @@ export class StockController {
     this.closeConfirmModal();
     this.render();
 
-    const quote = await this.marketProbeService.fetchLiveQuote(symbol);
+    const quote = await this.marketProbeService.fetchLiveQuote(cleanSym);
     if (quote && quote.valid) {
       this.stockStorage.updateStockLTP(
         res.stock.id, 
@@ -217,15 +222,19 @@ export class StockController {
   }
 
   async saveEdit(id) {
+    const nameInput = document.getElementById(`inlineStockName_${id}`);
     const priceInput = document.getElementById(`inlineStockPrice_${id}`);
     const qtyInput = document.getElementById(`inlineStockQty_${id}`);
     const symInput = document.getElementById(`inlineStockSym_${id}`);
+    const dateInput = document.getElementById(`inlineStockDate_${id}`);
 
     if (!priceInput || !qtyInput) return;
 
+    const newName = nameInput ? nameInput.value.trim() : '';
     const price = parseFloat(priceInput.value.trim());
     const qty = parseFloat(qtyInput.value.trim());
-    const symbol = symInput ? symInput.value.trim().toUpperCase() : null;
+    const rawSymbol = symInput ? symInput.value.trim().toUpperCase().replace(/\s+/g, '') : null;
+    const newDate = dateInput ? dateInput.value.trim() : null;
 
     if (isNaN(price) || price <= 0 || isNaN(qty) || qty <= 0) {
       alert('Please enter valid numerical values.');
@@ -234,20 +243,27 @@ export class StockController {
 
     const stocks = this.stockStorage.getStocks();
     const target = stocks.find(s => s.id === id);
+    if (!target) return;
 
-    this.stockStorage.updateStock(id, price, qty, symbol);
+    if (newName) target.name = newName;
+    target.buyingPrice = price;
+    target.quantity = qty;
+    if (rawSymbol) target.exchangeSymbol = rawSymbol;
+    if (newDate) target.orderDate = newDate;
 
-    // Synchronize to persistent SQLite ledger & clear old mapping
-    if (target && symbol) {
-      await this.sqliteLedger.saveTickerMapping(target.name, symbol);
+    this.stockStorage.saveStocks(stocks);
+
+    if (rawSymbol && this.sqliteLedger) {
+      const aliasName = newName || target.name;
+      await this.sqliteLedger.saveTickerMapping(aliasName, rawSymbol);
     }
 
     this.activeEditId = null;
     this.render();
 
-    // Force re-fetch the live quote immediately with the newly applied symbol
-    if (symbol) {
-      const quote = await this.marketProbeService.fetchLiveQuote(symbol);
+    const activeSym = rawSymbol || target.exchangeSymbol;
+    if (activeSym) {
+      const quote = await this.marketProbeService.fetchLiveQuote(activeSym);
       if (quote && quote.valid) {
         this.stockStorage.updateStockLTP(id, quote.price, quote.dayChange, quote.dayChangePercent, true);
         this.render();
@@ -300,7 +316,7 @@ export class StockController {
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
         </svg>
         <span class="empty-headline">No Stocks Added</span>
-        <span class="empty-subtext">Add stocks (e.g. SJVN or SJVN.NS) to calculate live portfolio valuation.</span>
+        <span class="empty-subtext">Add stocks (e.g. SJVN.NS, IOC.NS, ASHOKA.NS) to track live value.</span>
       `;
       this.container.appendChild(placeholder);
       return;
@@ -339,13 +355,17 @@ export class StockController {
       if (isEditing) {
         bodySectionHtml = `
           <div class="card-inline-edit-box">
-            <span class="meta-label-dim">Correct Exchange Symbol & Positions</span>
+            <span class="meta-label-dim">Edit Display Name, Symbol & Order Date</span>
             <div class="card-inline-inputs-row" style="margin-bottom: 6px;">
-              <input type="text" id="inlineStockSym_${stock.id}" class="card-inline-input" placeholder="Exchange Symbol (e.g. SJVN.NS)" value="${stock.exchangeSymbol || ''}">
+              <input type="text" id="inlineStockName_${stock.id}" class="card-inline-input" placeholder="Display Name" value="${stock.name}">
+              <input type="text" id="inlineStockSym_${stock.id}" class="card-inline-input" placeholder="Yahoo Ticker (e.g. IOC.NS)" value="${stock.exchangeSymbol || ''}">
             </div>
-            <div class="card-inline-inputs-row">
+            <div class="card-inline-inputs-row" style="margin-bottom: 6px;">
               <input type="number" id="inlineStockPrice_${stock.id}" class="card-inline-input" placeholder="Buy Price (₹)" step="any" min="0" value="${stock.buyingPrice}">
               <input type="number" id="inlineStockQty_${stock.id}" class="card-inline-input" placeholder="Shares" step="any" min="1" value="${stock.quantity}">
+            </div>
+            <div class="card-inline-inputs-row">
+              <input type="date" id="inlineStockDate_${stock.id}" class="card-inline-input" value="${stock.orderDate || ''}">
             </div>
             <div class="card-inline-actions" style="margin-top: 8px;">
               <button class="card-icon-action-btn btn-confirm-tick" id="btnStockSave_${stock.id}" aria-label="Confirm">
@@ -365,7 +385,7 @@ export class StockController {
       } else {
         const syncBadge = hasLiveLTP 
           ? `<span class="stock-sync-indicator synced">LTP: ₹${effectivePrice.toFixed(2)}</span>`
-          : `<span class="stock-sync-indicator pending">Checking quote...</span>`;
+          : `<span class="stock-sync-indicator pending">No Live Price</span>`;
 
         let conditionText = '';
         let isPositive = false;
@@ -378,20 +398,19 @@ export class StockController {
           conditionText = `Total: ${isPositive ? '+' : ''}₹${Math.abs(totalPnl).toFixed(2)} (${isPositive ? '+' : ''}${totalPnlPercent.toFixed(2)}%)`;
         }
 
-        // Expanded Inspection Details Panel
         const inspectionPanelHtml = isExpanded ? `
           <div class="stock-inspection-panel">
             <div class="inspection-row">
-              <span class="inspection-key">Configured Symbol</span>
+              <span class="inspection-key">Exchange Ticker</span>
               <span class="inspection-val"><strong>${stock.exchangeSymbol || `${stock.name}.NS`}</strong></span>
             </div>
             <div class="inspection-row">
-              <span class="inspection-key">Live LTP Source</span>
-              <span class="inspection-val">${hasLiveLTP ? 'Verified Active Quote' : 'Pending Proxy Connect'}</span>
+              <span class="inspection-key">Order / Purchase Date</span>
+              <span class="inspection-val">${stock.orderDate || 'Not specified'}</span>
             </div>
             <div class="inspection-row">
-              <span class="inspection-key">Day Range (1D)</span>
-              <span class="inspection-val">${(stock.dayChange || 0) >= 0 ? '+' : ''}₹${(stock.dayChange || 0).toFixed(2)} (${(stock.dayChangePercent || 0)}%)</span>
+              <span class="inspection-key">Holding Status</span>
+              <span class="inspection-val">${totalPnl >= 0 ? 'Profitable Position' : 'Position in Drawdown'}</span>
             </div>
           </div>
         ` : '';
@@ -461,7 +480,6 @@ export class StockController {
 
       this.container.appendChild(card);
 
-      // Card Click Expand Inspection Listener
       const cardHeaderClick = card.querySelector(`#headerClick_${stock.id}`);
       if (cardHeaderClick) {
         cardHeaderClick.addEventListener('click', () => {

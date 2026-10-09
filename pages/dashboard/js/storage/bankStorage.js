@@ -1,6 +1,8 @@
 /**
- * Bank Accounts Storage
+ * Bank Accounts Storage - v1.6
+ * Supports Account Type and Balance Status history tracking.
  */
+
 export class BankStorageManager {
   constructor() {
     this.storageKey = 'wealth_bank_accounts';
@@ -20,7 +22,7 @@ export class BankStorageManager {
     localStorage.setItem(this.storageKey, JSON.stringify(banks));
   }
 
-  addBank(name, balance = null) {
+  addBank(name, balance = null, accountType = 'Savings') {
     const banks = this.getBanks();
     const cleanName = name.trim();
 
@@ -33,7 +35,10 @@ export class BankStorageManager {
       id: 'bank_' + Date.now(),
       name: cleanName,
       balance: balance !== null && !isNaN(balance) ? parseFloat(balance) : null,
+      initialBalance: balance !== null && !isNaN(balance) ? parseFloat(balance) : 0,
+      accountType: accountType || 'Savings',
       isRevealed: false,
+      lastUpdatedDate: new Date().toISOString().split('T')[0],
       updatedAt: Date.now()
     };
 
@@ -47,7 +52,9 @@ export class BankStorageManager {
     const target = banks.find(b => b.id === id);
     if (!target) return false;
 
-    target.balance = (newBalance !== null && !isNaN(newBalance)) ? parseFloat(newBalance) : null;
+    const val = (newBalance !== null && !isNaN(newBalance)) ? parseFloat(newBalance) : null;
+    target.balance = val;
+    target.lastUpdatedDate = new Date().toISOString().split('T')[0];
     target.updatedAt = Date.now();
     this.saveBanks(banks);
     return true;
