@@ -1,6 +1,6 @@
 /**
  * Structured Relational Ledger & Historical Pruning Engine
- * Includes fine-grained time period ledger resets.
+ * Includes fine-grained time period ledger resets and deduplicated ticker mappings.
  */
 
 export class SQLiteLedgerService {
@@ -186,10 +186,6 @@ export class SQLiteLedgerService {
     });
   }
 
-  /**
-   * Cleans gibberish snapshots for selected time horizons:
-   * 'current_month' | 'previous_month' | 'current_year' | 'all'
-   */
   async resetSnapshotsForPeriod(period) {
     const db = await this.openDB();
     const allRecords = await this.getAllSnapshots();
@@ -243,19 +239,30 @@ export class SQLiteLedgerService {
     });
   }
 
+  /**
+   * Saves or overwrites mapping and purges stale duplicates
+   */
   async saveTickerMapping(inputAlias, exchangeSymbol) {
     const db = await this.openDB();
     const cleanAlias = inputAlias.trim().toUpperCase();
     const cleanSymbol = exchangeSymbol.trim().toUpperCase();
 
+    // Remove any conflicting old keys pointing to obsolete tickers
+    const all = await this.getAllTickerMappings();
+    const toDelete = all.filter(m => m.inputAlias === cleanAlias && m.exchangeSymbol !== cleanSymbol);
+
     return new Promise((resolve, reject) => {
       const tx = db.transaction('ticker_mappings', 'readwrite');
       const store = tx.objectStore('ticker_mappings');
+      
+      toDelete.forEach(d => store.delete(d.inputAlias));
+      
       const req = store.put({
         inputAlias: cleanAlias,
         exchangeSymbol: cleanSymbol,
         updatedAt: Date.now()
       });
+
       req.onsuccess = () => resolve(true);
       req.onerror = () => reject(req.error);
     });

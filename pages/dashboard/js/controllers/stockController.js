@@ -6,7 +6,9 @@ export class StockController {
     this.marketProbeService = marketProbeService;
     this.sqliteLedger = sqliteLedger;
     this.onDataChanged = onDataChanged;
+
     this.activeEditId = null;
+    this.expandedCardId = null; // Click-to-inspect card toggle
 
     this.container = document.getElementById('stockListContainer');
     this.dotsContainer = document.getElementById('stockCarouselDots');
@@ -174,7 +176,6 @@ export class StockController {
     this.closeConfirmModal();
     this.render();
 
-    // Fetch live quote immediately for the newly registered stock
     const quote = await this.marketProbeService.fetchLiveQuote(symbol);
     if (quote && quote.valid) {
       this.stockStorage.updateStockLTP(
@@ -200,6 +201,11 @@ export class StockController {
     this.render();
   }
 
+  toggleCardExpansion(id) {
+    this.expandedCardId = this.expandedCardId === id ? null : id;
+    this.render();
+  }
+
   startEdit(id) {
     this.activeEditId = id;
     this.render();
@@ -210,7 +216,7 @@ export class StockController {
     this.render();
   }
 
-  saveEdit(id) {
+  async saveEdit(id) {
     const priceInput = document.getElementById(`inlineStockPrice_${id}`);
     const qtyInput = document.getElementById(`inlineStockQty_${id}`);
     const symInput = document.getElementById(`inlineStockSym_${id}`);
@@ -226,17 +232,26 @@ export class StockController {
       return;
     }
 
+    const stocks = this.stockStorage.getStocks();
+    const target = stocks.find(s => s.id === id);
+
     this.stockStorage.updateStock(id, price, qty, symbol);
+
+    // Synchronize to persistent SQLite ledger & clear old mapping
+    if (target && symbol) {
+      await this.sqliteLedger.saveTickerMapping(target.name, symbol);
+    }
+
     this.activeEditId = null;
     this.render();
 
+    // Force re-fetch the live quote immediately with the newly applied symbol
     if (symbol) {
-      this.marketProbeService.fetchLiveQuote(symbol).then(quote => {
-        if (quote && quote.valid) {
-          this.stockStorage.updateStockLTP(id, quote.price, quote.dayChange, quote.dayChangePercent, true);
-          this.render();
-        }
-      });
+      const quote = await this.marketProbeService.fetchLiveQuote(symbol);
+      if (quote && quote.valid) {
+        this.stockStorage.updateStockLTP(id, quote.price, quote.dayChange, quote.dayChangePercent, true);
+        this.render();
+      }
     }
 
     if (typeof this.onDataChanged === 'function') this.onDataChanged();
@@ -303,15 +318,15 @@ export class StockController {
       const totalInvested = stock.buyingPrice * stock.quantity;
       const currentHoldingVal = effectivePrice * stock.quantity;
 
-      // Total P&L
       const totalPnl = currentHoldingVal - totalInvested;
       const totalPnlPercent = totalInvested > 0 ? (totalPnl / totalInvested) * 100 : 0;
 
-      // 1D P&L
       const dayPnl = (stock.dayChange || 0) * stock.quantity;
       const dayPnlPercent = stock.dayChangePercent || 0;
 
-      const viewMode = stock.viewMode || 'total'; // 'total' vs 'day'
+      const viewMode = stock.viewMode || 'total';
+      const isExpanded = this.expandedCardId === stock.id;
+      const isEditing = this.activeEditId === stock.id;
 
       let valueDisplay = '';
       if (!isStockRevealed) {
@@ -320,15 +335,13 @@ export class StockController {
         valueDisplay = `<span class="card-primary-val">₹${currentHoldingVal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</span>`;
       }
 
-      const isEditing = this.activeEditId === stock.id;
-
       let bodySectionHtml = '';
       if (isEditing) {
         bodySectionHtml = `
           <div class="card-inline-edit-box">
-            <span class="meta-label-dim">Edit Buy Price, Shares & Symbol</span>
+            <span class="meta-label-dim">Correct Exchange Symbol & Positions</span>
             <div class="card-inline-inputs-row" style="margin-bottom: 6px;">
-              <input type="text" id="inlineStockSym_${stock.id}" class="card-inline-input" placeholder="Symbol (e.g. SJVN.NS)" value="${stock.exchangeSymbol || ''}">
+              <input type="text" id="inlineStockSym_${stock.id}" class="card-inline-input" placeholder="Exchange Symbol (e.g. SJVN.NS)" value="${stock.exchangeSymbol || ''}">
             </div>
             <div class="card-inline-inputs-row">
               <input type="number" id="inlineStockPrice_${stock.id}" class="card-inline-input" placeholder="Buy Price (₹)" step="any" min="0" value="${stock.buyingPrice}">
@@ -352,9 +365,8 @@ export class StockController {
       } else {
         const syncBadge = hasLiveLTP 
           ? `<span class="stock-sync-indicator synced">LTP: ₹${effectivePrice.toFixed(2)}</span>`
-          : `<span class="stock-sync-indicator pending">Syncing...</span>`;
+          : `<span class="stock-sync-indicator pending">Checking quote...</span>`;
 
-        // Switch active P&L presentation based on viewMode
         let conditionText = '';
         let isPositive = false;
 
@@ -366,6 +378,24 @@ export class StockController {
           conditionText = `Total: ${isPositive ? '+' : ''}₹${Math.abs(totalPnl).toFixed(2)} (${isPositive ? '+' : ''}${totalPnlPercent.toFixed(2)}%)`;
         }
 
+        // Expanded Inspection Details Panel
+        const inspectionPanelHtml = isExpanded ? `
+          <div class="stock-inspection-panel">
+            <div class="inspection-row">
+              <span class="inspection-key">Configured Symbol</span>
+              <span class="inspection-val"><strong>${stock.exchangeSymbol || `${stock.name}.NS`}</strong></span>
+            </div>
+            <div class="inspection-row">
+              <span class="inspection-key">Live LTP Source</span>
+              <span class="inspection-val">${hasLiveLTP ? 'Verified Active Quote' : 'Pending Proxy Connect'}</span>
+            </div>
+            <div class="inspection-row">
+              <span class="inspection-key">Day Range (1D)</span>
+              <span class="inspection-val">${(stock.dayChange || 0) >= 0 ? '+' : ''}₹${(stock.dayChange || 0).toFixed(2)} (${(stock.dayChangePercent || 0)}%)</span>
+            </div>
+          </div>
+        ` : '';
+
         bodySectionHtml = `
           <div class="card-body-metrics-row">
             <div style="display: flex; justify-content: space-between; align-items: baseline;">
@@ -373,10 +403,8 @@ export class StockController {
               ${syncBadge}
             </div>
 
-            <!-- Current Value -->
             ${valueDisplay}
 
-            <!-- Financial Position Matrix -->
             <div class="stock-financial-matrix">
               <div class="stock-matrix-item">
                 <span class="matrix-label">Invested</span>
@@ -388,35 +416,38 @@ export class StockController {
               </div>
             </div>
 
-            <!-- Condition & Return Toggle Bar -->
             <div class="stock-condition-bar">
               <span class="stock-condition-pill ${isPositive ? 'condition-up' : 'condition-down'}">
                 ${conditionText}
               </span>
 
-              <!-- Switcher Button: 1D vs Total -->
               <button class="stock-switch-mode-btn" id="btnSwitchMode_${stock.id}">
                 ${viewMode === 'day' ? 'Switch to Total' : 'Switch to 1D'}
               </button>
             </div>
+
+            ${inspectionPanelHtml}
           </div>
         `;
       }
 
       card.innerHTML = `
         <div class="card-top-header">
-          <div class="card-brand-group">
+          <div class="card-brand-group" id="headerClick_${stock.id}" style="cursor: pointer;">
             <div class="brand-badge-box">
               ${badgeHtml}
             </div>
-            <span class="card-brand-title">${stock.name}</span>
+            <div>
+              <span class="card-brand-title">${stock.name}</span>
+              <span class="card-inspect-subtext">${isExpanded ? '▲ Hide details' : '▼ Tap to inspect'}</span>
+            </div>
           </div>
 
           <div class="card-header-actions">
             <button class="card-icon-action-btn" id="btnStockEye_${stock.id}" aria-label="Toggle Stock Visibility">
               ${this.getEyeIconSvg(isStockRevealed)}
             </button>
-            <button class="card-icon-action-btn" id="btnStockEdit_${stock.id}" aria-label="Edit Stock">
+            <button class="card-icon-action-btn" id="btnStockEdit_${stock.id}" aria-label="Edit Stock & Symbol">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 20h9"></path>
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
@@ -430,7 +461,14 @@ export class StockController {
 
       this.container.appendChild(card);
 
-      // Event listeners
+      // Card Click Expand Inspection Listener
+      const cardHeaderClick = card.querySelector(`#headerClick_${stock.id}`);
+      if (cardHeaderClick) {
+        cardHeaderClick.addEventListener('click', () => {
+          this.toggleCardExpansion(stock.id);
+        });
+      }
+
       const eyeBtn = card.querySelector(`#btnStockEye_${stock.id}`);
       if (eyeBtn) {
         eyeBtn.addEventListener('click', (e) => {
