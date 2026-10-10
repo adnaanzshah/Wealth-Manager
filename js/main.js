@@ -1,12 +1,14 @@
 import { ThemeEngine } from './core/ThemeEngine.js';
 import { WelcomeDirector } from './core/WelcomeDirector.js';
 import { SettingsModal } from './core/SettingsModal.js';
+import { GreetingEngine } from './core/GreetingEngine.js';
 
 class App {
   constructor() {
     this.themeEngine = new ThemeEngine();
     this.welcomeDirector = new WelcomeDirector();
     this.settingsModal = new SettingsModal();
+    this.greetingEngine = new GreetingEngine();
   }
 
   init() {

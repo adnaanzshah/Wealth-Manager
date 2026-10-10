@@ -12,15 +12,22 @@
   background-color: var(--bg-core);
   opacity: 1;
   visibility: visible;
-  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), 
-              visibility 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), 
+              visibility 500ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Instant dismissal on non-debug refresh (Bypasses black frame flash) */
+html.splash-bypassed .splash-layer,
 .splash-layer.is-dismissed {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
   display: none !important;
+}
+
+html.splash-bypassed .app-shell {
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 .splash-content {
@@ -36,7 +43,7 @@
   margin-bottom: 6px;
   opacity: 0;
   transform: translateY(14px) scale(0.97);
-  animation: appleFadeIn 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards 150ms;
+  animation: appleFadeIn 800ms cubic-bezier(0.16, 1, 0.3, 1) forwards 100ms;
 }
 
 .splash-sub-text {
@@ -47,7 +54,7 @@
   color: var(--text-secondary);
   opacity: 0;
   transform: translateY(10px);
-  animation: appleFadeIn 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards 350ms;
+  animation: appleFadeIn 800ms cubic-bezier(0.16, 1, 0.3, 1) forwards 280ms;
 }
 
 @keyframes appleFadeIn {

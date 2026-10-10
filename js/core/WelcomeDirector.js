@@ -1,10 +1,14 @@
+/**
+ * WelcomeDirector
+ * Coordinates the one-time welcome splash screen.
+ */
 export class WelcomeDirector {
   constructor(splashSelector = '#welcomeSplash', shellSelector = '#appRoot') {
     this.splashElement = document.querySelector(splashSelector);
     this.shellElement = document.querySelector(shellSelector);
     this.sessionKey = 'wm_welcome_shown';
     this.debugKey = 'wm_debug_splash_mode';
-    this.durationMs = 1500;
+    this.durationMs = 1400;
   }
 
   isDebugActive() {
@@ -32,6 +36,10 @@ export class WelcomeDirector {
       this.shellElement.classList.remove('is-hidden');
       return;
     }
+
+    // First time in session (or debug active)
+    document.documentElement.classList.remove('splash-bypassed');
+    this.splashElement.classList.remove('is-dismissed');
 
     setTimeout(() => {
       this.dismiss();
