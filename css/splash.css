@@ -12,14 +12,16 @@
   background-color: var(--bg-core);
   opacity: 1;
   visibility: visible;
-  transition: opacity 800ms cubic-bezier(0.16, 1, 0.3, 1), 
-              visibility 800ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1), 
+              visibility 600ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Explicitly remove from document layout once dismissed */
 .splash-layer.is-dismissed {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  display: none !important;
 }
 
 .splash-content {
@@ -27,7 +29,6 @@
   padding: 0 20px;
 }
 
-/* Fade & Float In Keyframe */
 .splash-brand-text {
   font-size: 2.2rem;
   font-weight: 700;
@@ -36,18 +37,18 @@
   margin-bottom: 6px;
   opacity: 0;
   transform: translateY(14px) scale(0.97);
-  animation: appleFadeIn 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards 200ms;
+  animation: appleFadeIn 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards 150ms;
 }
 
 .splash-sub-text {
-  font-size: 1rem;
-  font-weight: 400;
-  letter-spacing: 0.08em;
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-secondary);
   opacity: 0;
   transform: translateY(10px);
-  animation: appleFadeIn 1100ms cubic-bezier(0.16, 1, 0.3, 1) forwards 450ms;
+  animation: appleFadeIn 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards 350ms;
 }
 
 @keyframes appleFadeIn {
