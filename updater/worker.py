@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Wealth Manager v2.0 - Persistent Update Engine Worker
-Monitors remote Git branch, performs fast-forward pulls on version
-or commit mismatch, and maintains continuous background operation.
+Wealth Manager v2.0 - Synchronized Clock-Aligned Updater Worker
+Fires at :00 second marks, checks ONLY the remote VERSION file,
+and pulls updates exclusively when a version or channel change is detected.
 """
 
 import datetime
@@ -14,34 +14,43 @@ import time
 from pathlib import Path
 
 
-class UpdateWorker:
-    def __init__(self, root_dir: Path, poll_interval: int = 60):
+class SynchronizedUpdateWorker:
+    def __init__(self, root_dir: Path):
         self.root_dir = root_dir.resolve()
-        self.poll_interval = poll_interval
         self.running = True
 
         signal.signal(signal.SIGTERM, self._shutdown_handler)
         signal.signal(signal.SIGINT, self._shutdown_handler)
 
     def _shutdown_handler(self, signum, frame):
-        self.log("Graceful termination signal received. Exiting worker.")
+        self.log("Worker termination signal received. Halting.")
         self.running = False
 
     def log(self, message: str):
         timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         print(f"[{timestamp}] {message}", flush=True)
 
-    def read_local_version(self) -> str:
-        version_path = self.root_dir / "VERSION"
-        if version_path.is_file():
+    def parse_version_manifest(self, raw_text: str) -> dict:
+        data = {"version": "Unknown", "channel": "development", "codename": "N/A"}
+        for line in raw_text.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if "=" in line:
+                key, val = line.split("=", 1)
+                data[key.strip().lower()] = val.strip()
+        return data
+
+    def read_local_manifest(self) -> dict:
+        v_path = self.root_dir / "VERSION"
+        if v_path.is_file():
             try:
-                return version_path.read_text(encoding="utf-8").strip()
+                return self.parse_version_manifest(v_path.read_text(encoding="utf-8"))
             except OSError:
-                return ""
-        return ""
+                pass
+        return {"version": "0.0.0", "channel": "development", "codename": "Local"}
 
     def run_cmd(self, cmd: list) -> tuple:
-        """Executes a system shell command safely returning (returncode, stdout, stderr)."""
         try:
             res = subprocess.run(
                 cmd,
@@ -55,68 +64,57 @@ class UpdateWorker:
         except Exception as err:
             return 1, "", str(err)
 
-    def check_and_apply_updates(self):
-        # 1. Ensure valid git repository
-        code, out, _ = self.run_cmd(
-            ["git", "rev-parse", "--is-inside-work-tree"])
+    def sleep_until_next_minute(self):
+        now = datetime.datetime.now()
+        seconds_to_wait = 60 - now.second - (now.microsecond / 1_000_000.0)
+        if seconds_to_wait <= 0.05:
+            seconds_to_wait = 60.0
+
+        target_time = now + datetime.timedelta(seconds=seconds_to_wait)
+        while self.running and datetime.datetime.now() < target_time:
+            time.sleep(min(0.5, (target_time - datetime.datetime.now()).total_seconds()))
+
+    def check_for_version_change(self):
+        code, out, _ = self.run_cmd(["git", "rev-parse", "--is-inside-work-tree"])
         if code != 0 or out != "true":
-            self.log("[ERROR] Not a valid Git directory. Skipping poll.")
+            self.log("[ERROR] Not inside a valid Git tree. Poll skipped.")
             return
 
-        # 2. Get active branch
-        code, branch, _ = self.run_cmd(
-            ["git", "rev-parse", "--abbrev-ref", "HEAD"])
+        code, branch, _ = self.run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"])
         if code != 0 or not branch or branch == "HEAD":
-            self.log("[WARN] Detached HEAD or unidentified branch.")
             return
 
-        # 3. Fetch origin silently
-        code, _, err = self.run_cmd(
-            ["git", "fetch", "origin", branch, "--quiet"])
+        code, _, err = self.run_cmd(["git", "fetch", "origin", branch, "--quiet"])
         if code != 0:
-            self.log(f"[NETWORK] Fetch failed or offline: {err}")
+            self.log(f"[NETWORK] Remote unreachable: {err}")
             return
 
-        # 4. Check for commit hash differences
-        _, local_hash, _ = self.run_cmd(["git", "rev-parse", "HEAD"])
-        _, remote_hash, _ = self.run_cmd(["git", f"origin/{branch}"])
-
-        if local_hash == remote_hash:
+        code, remote_ver_text, _ = self.run_cmd(["git", "show", f"origin/{branch}:VERSION"])
+        if code != 0:
+            self.log("[WARN] Remote repository does not contain a VERSION file.")
             return
 
-        # 5. Check if remote has updates (local is merge-base)
-        _, base_hash, _ = self.run_cmd(
-            ["git", "merge-base", "HEAD", f"origin/{branch}"])
+        local_info = self.read_local_manifest()
+        remote_info = self.parse_version_manifest(remote_ver_text)
 
-        if local_hash == base_hash:
-            # Inspect remote VERSION file before pull
-            code, remote_ver, _ = self.run_cmd(
-                ["git", "show", f"origin/{branch}:VERSION"])
-            local_ver = self.read_local_version()
+        status_tag = f"[{remote_info.get('channel', 'unknown').upper()}]"
+        self.log(f"Probe complete: Local v{local_info['version']} ({local_info['channel']}) "
+                 f"<-> Remote v{remote_info['version']} {status_tag}")
 
-            self.log(
-                f"[TRIGGER] Remote update detected ({local_hash[:7]} -> {remote_hash[:7]}).")
-            if code == 0 and remote_ver != local_ver:
-                self.log(f"[VERSION CHANGE] v{local_ver} -> v{remote_ver}")
+        if local_info != remote_info:
+            self.log(f"[UPDATE TRIGGER] Version divergence detected: "
+                     f"v{local_info['version']} -> v{remote_info['version']} ({remote_info['channel']})")
 
-            # Execute fast-forward pull
-            pull_code, pull_out, pull_err = self.run_cmd(
-                ["git", "pull", "--ff-only", "origin", branch])
+            pull_code, _, pull_err = self.run_cmd(["git", "pull", "--ff-only", "origin", branch])
             if pull_code == 0:
-                self.log(
-                    f"[SUCCESS] Updated on-the-fly. Current version: {self.read_local_version()}")
+                self.log(f"[SUCCESS] Updated to v{remote_info['version']} on the fly.")
                 self.self_heal_permissions()
             else:
                 self.log(f"[ERROR] Fast-forward pull failed: {pull_err}")
-        elif remote_hash == base_hash:
-            # Local is ahead of remote
-            pass
         else:
-            self.log(
-                "[WARN] Diverged branches detected. Rebase or merge required.")
+            self.log(f"[IDLE] No version changes detected. Local is up-to-date.")
 
     def self_heal_permissions(self):
-        """Recursively checks and applies executable permissions to scripts in project."""
         for path in self.root_dir.glob("**/*"):
             if path.suffix in [".sh", ".py"]:
                 try:
@@ -125,28 +123,22 @@ class UpdateWorker:
                 except OSError:
                     pass
 
-    def loop(self):
-        self.log(
-            f"Worker initiated. Polling branch updates every {self.poll_interval}s.")
+    def run_loop(self):
+        local = self.read_local_manifest()
+        self.log(f"Updater daemon initialized on clock sync (:00). Active Version: v{local['version']} [{local['channel']}]")
         self.self_heal_permissions()
 
         while self.running:
-            try:
-                self.check_and_apply_updates()
-            except Exception as exc:
-                self.log(f"[EXCEPTION] Unhandled worker failure: {exc}")
-
-            # Sleep in 1-second chunks to allow rapid response to stop signals
-            for _ in range(self.poll_interval):
-                if not self.running:
-                    break
-                time.sleep(1)
+            self.sleep_until_next_minute()
+            if not self.running:
+                break
+            self.check_for_version_change()
 
 
 def main():
-    root_dir = Path(__file__).resolve().parent.parent
-    worker = UpdateWorker(root_dir=root_dir, poll_interval=60)
-    worker.loop()
+    root = Path(__file__).resolve().parent.parent
+    worker = SynchronizedUpdateWorker(root)
+    worker.run_loop()
 
 
 if __name__ == "__main__":

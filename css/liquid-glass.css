@@ -60,6 +60,12 @@ body.app-viewport {
   color: var(--text-primary);
 }
 
+.navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
 /* Apple iOS Style Liquid Button */
 .glass-icon-btn {
   display: inline-flex;
@@ -81,6 +87,11 @@ body.app-viewport {
   transform: scale(0.92);
 }
 
+.ui-icon {
+  width: 20px;
+  height: 20px;
+}
+
 .theme-icon {
   width: 20px;
   height: 20px;
@@ -95,7 +106,7 @@ body.app-viewport {
   display: block;
 }
 
-/* Content Canvas & Empty State Placeholder */
+/* Content Canvas & Empty State */
 .content-canvas {
   flex: 1;
   padding: 24px 20px;
@@ -110,6 +121,8 @@ body.app-viewport {
   border: 1px dashed var(--glass-border);
   text-align: center;
   background: var(--glass-fill);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
 }
 
 .canvas-empty-state h2 {
@@ -122,4 +135,166 @@ body.app-viewport {
 .canvas-empty-state p {
   font-size: 0.9rem;
   color: var(--text-secondary);
+}
+
+/* Liquid Glass Modal Backdrop */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 300ms var(--transition-bezier);
+}
+
+.modal-backdrop.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Modal Bottom Sheet */
+.modal-sheet {
+  width: 100%;
+  max-width: 520px;
+  background: var(--glass-fill);
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-bottom: none;
+  border-radius: 28px 28px 0 0;
+  padding: 24px 20px 40px;
+  box-shadow: var(--glass-shadow);
+  transform: translateY(0);
+  transition: transform 350ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.modal-backdrop.is-hidden .modal-sheet {
+  transform: translateY(100%);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.modal-title {
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.glass-close-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.settings-group {
+  margin-bottom: 24px;
+}
+
+.group-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+  display: block;
+  margin-bottom: 8px;
+  padding-left: 4px;
+}
+
+.settings-cell {
+  background: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-cell);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.cell-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.cell-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.cell-desc {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.cell-value {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+/* iOS Toggle Switch */
+.ios-switch {
+  position: relative;
+  display: inline-block;
+  width: 50px;
+  height: 30px;
+  flex-shrink: 0;
+}
+
+.ios-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: rgba(120, 120, 128, 0.32);
+  border-radius: 30px;
+  transition: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.slider:before {
+  position: absolute;
+  content: "";
+  height: 24px;
+  width: 24px;
+  left: 3px;
+  bottom: 3px;
+  background-color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  transition: 300ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+input:checked + .slider {
+  background-color: #34c759;
+}
+
+input:checked + .slider:before {
+  transform: translateX(20px);
 }

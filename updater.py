@@ -5,7 +5,7 @@ Usage:
     python3 updater.py start
     python3 updater.py status
     python3 updater.py stop
-    python3 updater.py run     (Runs foreground in current terminal)
+    python3 updater.py run
 """
 
 import os
@@ -26,12 +26,10 @@ class DaemonController:
         self._ensure_environment()
 
     def _ensure_environment(self):
-        """Creates directory and auto-repairs file permissions without user intervention."""
         self.updater_dir.mkdir(parents=True, exist_ok=True)
         if self.worker_script.is_file():
             try:
                 current_mode = self.worker_script.stat().st_mode
-                # Grant executable permissions (0755 equivalent)
                 self.worker_script.chmod(current_mode | 0o755)
             except OSError as err:
                 print(f"[WARN] Unable to chmod worker script: {err}", file=sys.stderr)
@@ -39,8 +37,7 @@ class DaemonController:
     def _read_pid(self):
         if self.pid_file.is_file():
             try:
-                pid = int(self.pid_file.read_text(encoding="utf-8").strip())
-                return pid
+                return int(self.pid_file.read_text(encoding="utf-8").strip())
             except (ValueError, OSError):
                 return None
         return None
@@ -49,7 +46,6 @@ class DaemonController:
         if pid is None or pid <= 0:
             return False
         try:
-            # Signal 0 tests if process exists and accepts signals without killing it
             os.kill(pid, 0)
             return True
         except (OSError, ProcessLookupError):
@@ -68,7 +64,6 @@ class DaemonController:
         print("[START] Launching updater daemon in background...")
         log_handle = open(self.log_file, "a", encoding="utf-8")
 
-        # Spawn detached background process
         process = subprocess.Popen(
             [sys.executable, str(self.worker_script)],
             cwd=str(self.root_dir),
@@ -80,7 +75,7 @@ class DaemonController:
 
         self.pid_file.write_text(str(process.pid), encoding="utf-8")
         print(f"[SUCCESS] Updater daemon active (PID: {process.pid}).")
-        print(f"[INFO] Live log stream writing to: {self.log_file}")
+        print(f"[INFO] Log path: {self.log_file}")
 
     def stop(self):
         pid = self._read_pid()
@@ -123,7 +118,6 @@ class DaemonController:
                 print(f"[Error reading log tail: {e}]")
 
     def run_foreground(self):
-        """Runs synchronously in terminal for live testing and inspection."""
         print("[RUN] Running updater worker directly in foreground. Press Ctrl+C to halt.")
         try:
             subprocess.run([sys.executable, str(self.worker_script)], cwd=str(self.root_dir))
@@ -159,7 +153,6 @@ def main():
         controller.run_foreground()
     else:
         print(f"Unknown command: '{command}'")
-        print("Valid commands: start, stop, status, run")
         sys.exit(1)
 
 

@@ -1,17 +1,15 @@
 import { ThemeEngine } from './core/ThemeEngine.js';
 import { WelcomeDirector } from './core/WelcomeDirector.js';
+import { SettingsModal } from './core/SettingsModal.js';
 
-/**
- * Application Bootstrap
- */
 class App {
   constructor() {
     this.themeEngine = new ThemeEngine();
     this.welcomeDirector = new WelcomeDirector();
+    this.settingsModal = new SettingsModal();
   }
 
   init() {
-    // 1. Initialize theme switcher UI event
     const themeBtn = document.getElementById('themeToggleBtn');
     if (themeBtn) {
       themeBtn.addEventListener('click', () => {
@@ -19,12 +17,10 @@ class App {
       });
     }
 
-    // 2. Run the one-time welcome sequence
     this.welcomeDirector.playOrBypass();
   }
 }
 
-// Instantiate on DOM ready
 document.addEventListener('DOMContentLoaded', () => {
   const app = new App();
   app.init();

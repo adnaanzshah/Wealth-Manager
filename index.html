@@ -1,7 +1,110 @@
-<!-- Empty Slate / Staging Canvas for Upcoming Submodules -->
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wealth Manager</title>
+  
+  <link rel="stylesheet" href="/css/design-tokens.css" />
+  <link rel="stylesheet" href="/css/liquid-glass.css" />
+  <link rel="stylesheet" href="/css/splash.css" />
+</head>
+<body class="app-viewport">
+
+  <!-- 1. WELCOME SPLASH SCREEN -->
+  <section id="welcomeSplash" class="splash-layer" aria-hidden="true">
+    <div class="splash-content">
+      <h1 class="splash-brand-text">Wealth Manager</h1>
+      <p class="splash-sub-text">Welcome</p>
+    </div>
+  </section>
+
+  <!-- 2. ROOT SHELL -->
+  <div id="appRoot" class="app-shell is-hidden">
+    
+    <!-- Top Liquid Glass Navbar -->
+    <header class="glass-navbar">
+      <div class="navbar-left">
+        <span class="navbar-title">Overview</span>
+      </div>
+      
+      <div class="navbar-right">
+        <!-- Settings Gear Button -->
+        <button id="settingsBtn" class="glass-icon-btn" aria-label="Settings">
+          <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+
+        <!-- Theme Toggle Button -->
+        <button id="themeToggleBtn" class="glass-icon-btn" aria-label="Toggle Theme">
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Empty Slate Workspace -->
     <main class="content-canvas" id="mainWorkspace">
       <div class="canvas-empty-state">
         <h2>Dashboard Workspace Ready</h2>
-        <p>Liquid Glass iOS system active. Ready for financial modules.</p>
+        <p>Liquid Glass iOS system active. Tap Settings to toggle debug splash.</p>
       </div>
     </main>
+
+  </div>
+
+  <!-- 3. LIQUID GLASS SETTINGS MODAL SHEET -->
+  <div id="settingsBackdrop" class="modal-backdrop is-hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 class="modal-title">Settings</h3>
+        <button id="closeSettingsBtn" class="glass-close-btn" aria-label="Close Settings">✕</button>
+      </div>
+
+      <div class="modal-content">
+        <div class="settings-group">
+          <span class="group-label">Diagnostics & Visuals</span>
+          <div class="settings-cell">
+            <div class="cell-info">
+              <span class="cell-title">Debug Splash Screen</span>
+              <span class="cell-desc">Replay welcome splash animation on every page refresh</span>
+            </div>
+            <label class="ios-switch">
+              <input type="checkbox" id="splashDebugSwitch" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <span class="group-label">Build Information</span>
+          <div class="settings-cell">
+            <span class="cell-title">Environment</span>
+            <span class="cell-value" id="systemChannel">Development</span>
+          </div>
+          <div class="settings-cell">
+            <span class="cell-title">Engine</span>
+            <span class="cell-value">Termux Node v2.0</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

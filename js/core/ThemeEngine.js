@@ -1,7 +1,3 @@
-/**
- * ThemeEngine
- * Handles dark/light modes, user overrides, and system theme observers.
- */
 export class ThemeEngine {
   constructor(storageKey = 'wm_theme_preference') {
     this.storageKey = storageKey;
@@ -16,8 +12,7 @@ export class ThemeEngine {
     if (saved === 'dark' || saved === 'light') {
       return saved;
     }
-    const systemPrefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    return systemPrefersDark ? 'dark' : 'light';
+    return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
   applyTheme(theme) {
