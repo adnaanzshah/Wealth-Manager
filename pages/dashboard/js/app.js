@@ -1,5 +1,5 @@
 /**
- * Main Application Orchestrator - v1.6 (Cleaned & Minimized)
+ * Main Application Orchestrator - v1.6.0
  */
 import { DEV_MODE_ENABLED, DEFAULT_DEBUG_STATUS, DEFAULT_APPEARANCE, FeatureFlags } from './config.js';
 import { UserStorageManager } from './storage/userStorage.js';
@@ -45,9 +45,33 @@ class App {
     );
   }
 
+  async loadAppVersion() {
+    const versionEl = document.getElementById('appVersionDisplay');
+    if (!versionEl) return;
+
+    const paths = ['./version.json', '../../version.json', '/version.json'];
+    for (const path of paths) {
+      try {
+        const res = await fetch(path, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data.version) {
+            versionEl.innerText = `v${data.version}`;
+            return;
+          }
+        }
+      } catch (err) {
+        // Fallback silently to next candidate
+      }
+    }
+  }
+
   async init() {
     const rootContainer = document.getElementById('app');
     if (!rootContainer) return;
+
+    // Load and render version tag in footer
+    await this.loadAppVersion();
 
     try {
       const user = this.userStorage.getUser();
