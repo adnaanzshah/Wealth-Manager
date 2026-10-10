@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Wealth Manager</title>
+  
+  <!-- Core Design Tokens & Styles -->
+  <link rel="stylesheet" href="css/design-tokens.css" />
+  <link rel="stylesheet" href="css/liquid-glass.css" />
+  <link rel="stylesheet" href="css/splash.css" />
+</head>
+<body class="app-viewport">
+
+  <!-- ========================================== -->
+  <!-- 1. ONE-TIME WELCOME SPLASH SCREEN          -->
+  <!-- ========================================== -->
+  <section id="welcomeSplash" class="splash-layer" aria-hidden="true">
+    <div class="splash-content">
+      <h1 class="splash-brand-text">Wealth Manager</h1>
+      <p class="splash-sub-text">Welcome</p>
+    </div>
+  </section>
+
+  <!-- ========================================== -->
+  <!-- 2. ROOT SHELL / NAVIGATION (LIQUID GLASS)  -->
+  <!-- ========================================== -->
+  <div id="appRoot" class="app-shell is-hidden">
+    
+    <!-- Top Liquid Glass Navigation Header -->
+    <header class="glass-navbar">
+      <div class="navbar-left">
+        <span class="navbar-title">Overview</span>
+      </div>
+      
+      <div class="navbar-right">
+        <!-- iOS Style Theme Switcher Button -->
+        <button id="themeToggleBtn" class="glass-icon-btn" aria-label="Toggle Light and Dark Mode">
+          <!-- Sun Icon (Rendered in Dark Mode) -->
+          <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2"></path>
+            <path d="M12 20v2"></path>
+            <path d="m4.93 4.93 1.41 1.41"></path>
+            <path d="m17.66 17.66 1.41 1.41"></path>
+            <path d="M2 12h2"></path>
+            <path d="M20 12h2"></path>
+            <path d="m6.34 17.66-1.41 1.41"></path>
+            <path d="m19.07 4.93-1.41 1.41"></path>
+          </svg>
+          
+          <!-- Moon Icon (Rendered in Light Mode) -->
+          <svg class="theme-icon icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Empty Slate / Staging Canvas for Upcoming Submodules -->
+    <main class="content-canvas" id="mainWorkspace">
+      <!-- Future modules (Banks, Wallet, Stocks, Wealth Engine) attach here -->
+    </main>
+
+  </div>
+
+  <!-- Application Bootstrap -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
