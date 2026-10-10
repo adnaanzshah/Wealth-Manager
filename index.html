@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Wealth Manager</title>
   
-  <!-- Anti-Flicker Session Interceptor: Prevents black screen glitch on refresh -->
+  <!-- Anti-Flicker Interceptor: Instantly bypasses splash if already seen this session -->
   <script>
     (function() {
       const isDebug = localStorage.getItem('wm_debug_splash_mode') === 'true';
@@ -30,10 +30,10 @@
     </div>
   </section>
 
-  <!-- 2. ROOT SHELL: SINGLE CONTINUOUS PLANE -->
+  <!-- 2. ROOT SHELL: CONTINUOUS PLANE -->
   <div id="appRoot" class="app-shell is-hidden">
     
-    <!-- Seamless Liquid Glass Top Plane (No divider, no border) -->
+    <!-- Seamless Liquid Glass Top Plane (No border or separator) -->
     <header class="glass-seamless-header">
       <div class="user-greeting-plane">
         <span class="greeting-time" id="greetingTimeText">Good morning</span>
@@ -41,7 +41,7 @@
       </div>
       
       <div class="header-action-cluster">
-        <!-- Settings Gear Button -->
+        <!-- Settings Button -->
         <button id="settingsBtn" class="glass-icon-btn" aria-label="Settings">
           <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
@@ -49,7 +49,7 @@
           </svg>
         </button>
 
-        <!-- Theme Toggle Button -->
+        <!-- Theme Switcher Button -->
         <button id="themeToggleBtn" class="glass-icon-btn" aria-label="Toggle Theme">
           <svg class="theme-icon icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="4"></circle>
@@ -69,9 +69,9 @@
       </div>
     </header>
 
-    <!-- Empty Slate Canvas (Clean, ready for upcoming architecture) -->
+    <!-- Empty Slate Main Workspace (Dynamic scroll canvas) -->
     <main class="content-canvas" id="mainWorkspace">
-      <!-- Staging area preserved without premature widgets -->
+      <!-- Staging area for future overview sneak peek widgets -->
     </main>
 
     <!-- 3. LIQUID GLASS SIGNATURE FOOTER -->
@@ -91,7 +91,7 @@
         <!-- LinkedIn -->
         <a href="https://linkedin.com/in/adnaanzshah" target="_blank" rel="noopener noreferrer" class="social-icon-btn" aria-label="LinkedIn Profile">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
-            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 0 0 1.64-1.64 1.64 1.64 0 0 0-1.64 1.64m1.39 9.74v-8.37H5.07v8.37h2.78z"/>
+            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.64 1.64 0 0 0 1.64-1.64 1.64 1.64 0 1 0-1.64 1.64m1.39 9.74v-8.37H5.07v8.37h2.78z"/>
           </svg>
         </a>
 
@@ -105,14 +105,13 @@
       </div>
 
       <div class="footer-telemetry">
-        <!-- Strictly version number only -->
-        <span class="telemetry-badge" id="footerVersionBadge">v2.0.4</span>
+        <span class="telemetry-badge" id="footerVersionBadge">v2.0.5</span>
       </div>
     </footer>
 
   </div>
 
-  <!-- 4. LIQUID GLASS SETTINGS MODAL SHEET -->
+  <!-- 4. SETTINGS MODAL SHEET -->
   <div id="settingsBackdrop" class="modal-backdrop is-hidden">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -139,7 +138,7 @@
           <span class="group-label">Build Information</span>
           <div class="settings-cell">
             <span class="cell-title">Version</span>
-            <span class="cell-value">v2.0.4</span>
+            <span class="cell-value">v2.0.5</span>
           </div>
           <div class="settings-cell">
             <span class="cell-title">Environment</span>

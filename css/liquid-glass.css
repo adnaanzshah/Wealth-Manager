@@ -1,5 +1,5 @@
 /* ==========================================================================
-   LIQUID GLASS INTERFACE SYSTEM - MONOCHROME EDITION
+   LIQUID GLASS INTERFACE SYSTEM - MONOCHROME SEAMLESS EDITION
    ========================================================================== */
 
 * {
@@ -10,13 +10,13 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Scrollbars hidden globally while preserving native momentum scroll */
+/* Scrollbars hidden globally while maintaining fluid scrolling */
 html, body {
-  scrollbar-width: none; /* Firefox */
-  -ms-overflow-style: none; /* IE/Edge */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
 ::-webkit-scrollbar {
-  display: none; /* Chrome, Safari, WebKit */
+  display: none;
   width: 0;
   height: 0;
 }
@@ -51,7 +51,7 @@ body.app-viewport {
 }
 
 /* ==========================================================================
-   SEAMLESS TOP PLANE (Zero margins, zero borders, continuous flow)
+   SEAMLESS TOP PLANE (Zero partitions, zero borders)
    ========================================================================== */
 .glass-seamless-header {
   position: sticky;
@@ -98,7 +98,6 @@ body.app-viewport {
   padding-bottom: 2px;
 }
 
-/* Apple iOS Liquid Action Buttons */
 .glass-icon-btn {
   display: inline-flex;
   align-items: center;
@@ -139,7 +138,7 @@ body.app-viewport {
 }
 
 /* ==========================================================================
-   CONTENT CANVAS & INTERACTIVE PEEK CARDS
+   MAIN CONTENT CANVAS
    ========================================================================== */
 .content-canvas {
   flex: 1;
@@ -148,107 +147,8 @@ body.app-viewport {
   flex-direction: column;
 }
 
-.widget-peek-grid {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 8px;
-}
-
-.glass-peek-card {
-  position: relative;
-  background: var(--glass-fill);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  border: 1px solid var(--glass-border);
-  border-radius: var(--radius-card);
-  padding: 20px;
-  cursor: pointer;
-  box-shadow: var(--glass-shadow);
-  transition: transform var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
-}
-
-.glass-peek-card:active {
-  transform: scale(0.98);
-}
-
-.featured-card {
-  background: linear-gradient(135deg, var(--glass-fill), rgba(120, 120, 128, 0.08));
-}
-
-.peek-card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-
-.card-eyebrow {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-}
-
-.peek-arrow {
-  font-size: 1.1rem;
-  color: var(--text-tertiary);
-  transition: transform var(--transition-fast), color var(--transition-fast);
-}
-
-.glass-peek-card:hover .peek-arrow {
-  color: var(--text-primary);
-  transform: translateX(3px);
-}
-
-.peek-metric-value {
-  font-size: 2.1rem;
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  color: var(--text-primary);
-  margin-bottom: 8px;
-}
-
-.peek-status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-capsule);
-  background: rgba(120, 120, 128, 0.16);
-}
-
-.status-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #34c759;
-}
-
-.status-label {
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-secondary);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.peek-submetric {
-  font-size: 1.4rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  margin-bottom: 4px;
-}
-
-.peek-subtext {
-  font-size: 0.82rem;
-  color: var(--text-secondary);
-}
-
 /* ==========================================================================
-   LIQUID GLASS SIGNATURE FOOTER
+   LIQUID GLASS FOOTER
    ========================================================================== */
 .glass-signature-footer {
   margin-top: auto;
@@ -270,7 +170,6 @@ body.app-viewport {
 .author-label {
   font-size: 0.85rem;
   color: var(--text-secondary);
-  letter-spacing: -0.01em;
 }
 
 .author-name {
@@ -441,7 +340,6 @@ body.app-viewport {
   font-weight: 500;
 }
 
-/* iOS Toggle Switch */
 .ios-switch {
   position: relative;
   display: inline-block;
