@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 """
-Wealth Manager v2.0 - Synchronized Clock-Aligned Updater Worker
-Fires at :00 second marks, checks ONLY the remote VERSION file,
-and pulls updates exclusively when a version or channel change is detected.
+Wealth Manager v2.0 - 15-Second Precision Updater Worker
+Checks remote VERSION file every 15s. Flags updates in .update_state.json.
+Applies instantly via CLI/API or automatically every 6 hours.
 """
 
 import datetime
+import json
 import os
 import signal
 import subprocess
@@ -14,41 +15,42 @@ import time
 from pathlib import Path
 
 
-class SynchronizedUpdateWorker:
+class PrecisionUpdateWorker:
     def __init__(self, root_dir: Path):
         self.root_dir = root_dir.resolve()
+        self.state_file = self.root_dir / "updater" / ".update_state.json"
+        self.poll_interval = 15  # 15 seconds
+        self.auto_apply_seconds = 6 * 3600  # 6 hours
         self.running = True
 
         signal.signal(signal.SIGTERM, self._shutdown_handler)
         signal.signal(signal.SIGINT, self._shutdown_handler)
 
     def _shutdown_handler(self, signum, frame):
-        self.log("Worker termination signal received. Halting.")
+        self.log("Worker termination received. Shutting down.")
         self.running = False
 
     def log(self, message: str):
         timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         print(f"[{timestamp}] {message}", flush=True)
 
-    def parse_version_manifest(self, raw_text: str) -> dict:
-        data = {"version": "Unknown", "channel": "development", "codename": "N/A"}
-        for line in raw_text.splitlines():
+    def parse_manifest(self, text: str) -> dict:
+        data = {"version": "Unknown", "channel": "development", "codename": "Titanium"}
+        for line in text.splitlines():
             line = line.strip()
-            if not line or line.startswith("#"):
-                continue
-            if "=" in line:
-                key, val = line.split("=", 1)
-                data[key.strip().lower()] = val.strip()
+            if "=" in line and not line.startswith("#"):
+                k, v = line.split("=", 1)
+                data[k.strip().lower()] = v.strip()
         return data
 
     def read_local_manifest(self) -> dict:
         v_path = self.root_dir / "VERSION"
         if v_path.is_file():
             try:
-                return self.parse_version_manifest(v_path.read_text(encoding="utf-8"))
+                return self.parse_manifest(v_path.read_text(encoding="utf-8"))
             except OSError:
                 pass
-        return {"version": "0.0.0", "channel": "development", "codename": "Local"}
+        return {"version": "0.0.0", "channel": "development", "codename": "Titanium"}
 
     def run_cmd(self, cmd: list) -> tuple:
         try:
@@ -64,80 +66,91 @@ class SynchronizedUpdateWorker:
         except Exception as err:
             return 1, "", str(err)
 
-    def sleep_until_next_minute(self):
-        now = datetime.datetime.now()
-        seconds_to_wait = 60 - now.second - (now.microsecond / 1_000_000.0)
-        if seconds_to_wait <= 0.05:
-            seconds_to_wait = 60.0
+    def write_state(self, is_available: bool, remote_ver: str, available_since: float = None):
+        state = {
+            "update_available": is_available,
+            "remote_version": remote_ver,
+            "available_since": available_since,
+            "last_checked": time.time()
+        }
+        try:
+            self.state_file.write_text(json.dumps(state, indent=2), encoding="utf-8")
+        except OSError:
+            pass
 
-        target_time = now + datetime.timedelta(seconds=seconds_to_wait)
-        while self.running and datetime.datetime.now() < target_time:
-            time.sleep(min(0.5, (target_time - datetime.datetime.now()).total_seconds()))
+    def read_state(self) -> dict:
+        if self.state_file.is_file():
+            try:
+                return json.loads(self.state_file.read_text(encoding="utf-8"))
+            except Exception:
+                pass
+        return {"update_available": False, "remote_version": "", "available_since": None}
 
-    def check_for_version_change(self):
-        code, out, _ = self.run_cmd(["git", "rev-parse", "--is-inside-work-tree"])
-        if code != 0 or out != "true":
-            self.log("[ERROR] Not inside a valid Git tree. Poll skipped.")
-            return
+    def execute_git_pull(self) -> bool:
+        code, branch, _ = self.run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"])
+        if code != 0 or not branch:
+            branch = "master"
 
+        self.log(f"[PULL] Executing fast-forward pull on branch '{branch}'...")
+        code, _, err = self.run_cmd(["git", "pull", "--ff-only", "origin", branch])
+        if code == 0:
+            self.log("[SUCCESS] Git pull complete. Resetting state.")
+            self.write_state(False, "", None)
+            return True
+        else:
+            self.log(f"[ERROR] Git pull failed: {err}")
+            return False
+
+    def probe_remote(self):
+        # 1. Fetch metadata quietly
         code, branch, _ = self.run_cmd(["git", "rev-parse", "--abbrev-ref", "HEAD"])
         if code != 0 or not branch or branch == "HEAD":
             return
 
-        code, _, err = self.run_cmd(["git", "fetch", "origin", branch, "--quiet"])
+        code, _, _ = self.run_cmd(["git", "fetch", "origin", branch, "--quiet"])
         if code != 0:
-            self.log(f"[NETWORK] Remote unreachable: {err}")
             return
 
-        code, remote_ver_text, _ = self.run_cmd(["git", "show", f"origin/{branch}:VERSION"])
+        # 2. Compare VERSION files
+        code, remote_text, _ = self.run_cmd(["git", "show", f"origin/{branch}:VERSION"])
         if code != 0:
-            self.log("[WARN] Remote repository does not contain a VERSION file.")
             return
 
-        local_info = self.read_local_manifest()
-        remote_info = self.parse_version_manifest(remote_ver_text)
+        local = self.read_local_manifest()
+        remote = self.parse_manifest(remote_text)
 
-        status_tag = f"[{remote_info.get('channel', 'unknown').upper()}]"
-        self.log(f"Probe complete: Local v{local_info['version']} ({local_info['channel']}) "
-                 f"<-> Remote v{remote_info['version']} {status_tag}")
+        state = self.read_state()
 
-        if local_info != remote_info:
-            self.log(f"[UPDATE TRIGGER] Version divergence detected: "
-                     f"v{local_info['version']} -> v{remote_info['version']} ({remote_info['channel']})")
+        if local["version"] != remote["version"]:
+            available_since = state.get("available_since") or time.time()
+            self.write_state(True, remote["version"], available_since)
+            self.log(f"[NOTIFY] Update available: v{local['version']} -> v{remote['version']}")
 
-            pull_code, _, pull_err = self.run_cmd(["git", "pull", "--ff-only", "origin", branch])
-            if pull_code == 0:
-                self.log(f"[SUCCESS] Updated to v{remote_info['version']} on the fly.")
-                self.self_heal_permissions()
-            else:
-                self.log(f"[ERROR] Fast-forward pull failed: {pull_err}")
+            # Check 6-hour automatic apply threshold
+            if (time.time() - available_since) >= self.auto_apply_seconds:
+                self.log("[SCHEDULE] 6-hour window elapsed. Applying update automatically.")
+                self.execute_git_pull()
         else:
-            self.log(f"[IDLE] No version changes detected. Local is up-to-date.")
-
-    def self_heal_permissions(self):
-        for path in self.root_dir.glob("**/*"):
-            if path.suffix in [".sh", ".py"]:
-                try:
-                    mode = path.stat().st_mode
-                    path.chmod(mode | 0o755)
-                except OSError:
-                    pass
+            if state.get("update_available"):
+                self.write_state(False, "", None)
 
     def run_loop(self):
-        local = self.read_local_manifest()
-        self.log(f"Updater daemon initialized on clock sync (:00). Active Version: v{local['version']} [{local['channel']}]")
-        self.self_heal_permissions()
-
+        self.log(f"Updater worker started. Polling every {self.poll_interval}s.")
         while self.running:
-            self.sleep_until_next_minute()
-            if not self.running:
-                break
-            self.check_for_version_change()
+            try:
+                self.probe_remote()
+            except Exception as e:
+                self.log(f"[EXCEPTION] {e}")
+
+            for _ in range(self.poll_interval):
+                if not self.running:
+                    break
+                time.sleep(1)
 
 
 def main():
     root = Path(__file__).resolve().parent.parent
-    worker = SynchronizedUpdateWorker(root)
+    worker = PrecisionUpdateWorker(root)
     worker.run_loop()
 
 

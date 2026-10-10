@@ -2,6 +2,7 @@ import { ThemeEngine } from './core/ThemeEngine.js';
 import { WelcomeDirector } from './core/WelcomeDirector.js';
 import { SettingsModal } from './core/SettingsModal.js';
 import { GreetingEngine } from './core/GreetingEngine.js';
+import { UpdateClient } from './core/UpdateClient.js';
 
 class App {
   constructor() {
@@ -9,6 +10,7 @@ class App {
     this.welcomeDirector = new WelcomeDirector();
     this.settingsModal = new SettingsModal();
     this.greetingEngine = new GreetingEngine();
+    this.updateClient = new UpdateClient();
   }
 
   init() {
